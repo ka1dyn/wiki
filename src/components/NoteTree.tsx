@@ -119,7 +119,7 @@ interface NoteTreeProps {
   variant?: Variant;
   currentSlug?: string;
   onNoteClick?: (note: VaultNote) => void;
-  /** 노트에 포인터를 올리거나 포커스했을 때 (히어로 미리보기용) */
+  /** 메모에 포인터를 올리거나 포커스했을 때 (히어로 미리보기용) */
   onNoteActive?: (note: VaultNote) => void;
   depth?: number;
 }

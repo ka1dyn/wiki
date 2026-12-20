@@ -95,7 +95,7 @@ export default function NavClient({ tree, total, published }: NavClientProps) {
     else treeState.leavePublishedView();
   };
 
-  // 열 때 드로어로 포커스, 닫을 때 노트 버튼으로 되돌린다. Esc로 닫기.
+  // 열 때 드로어로 포커스, 닫을 때 메모 버튼으로 되돌린다. Esc로 닫기.
   const panelRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) {
@@ -126,7 +126,7 @@ export default function NavClient({ tree, total, published }: NavClientProps) {
   return (
     <aside
       id="note-drawer"
-      aria-label="노트"
+      aria-label="메모"
       inert={!open}
       className={cn(
         "fixed 2xl:sticky top-0 left-0 z-80 h-dvh shrink-0 overflow-hidden",
@@ -144,7 +144,7 @@ export default function NavClient({ tree, total, published }: NavClientProps) {
       >
         <div className="px-4 pt-5 pb-3 flex flex-col gap-4">
           <div className="flex items-center justify-between">
-            <h2 className="pl-1 text-lg font-bold">노트</h2>
+            <h2 className="pl-1 text-lg font-bold">메모</h2>
             <div className="flex items-center gap-0.5 text-muted-foreground">
               <IconButton label="모두 펼치기" onClick={() => expandAll()}>
                 <ChevronsUpDown className="size-4" aria-hidden />
@@ -152,7 +152,7 @@ export default function NavClient({ tree, total, published }: NavClientProps) {
               <IconButton label="모두 접기" onClick={() => collapseAll()}>
                 <ChevronsDownUp className="size-4" aria-hidden />
               </IconButton>
-              <IconButton label="노트 닫기" onClick={() => navClose()}>
+              <IconButton label="메모 닫기" onClick={() => navClose()}>
                 <X className="size-4" aria-hidden />
               </IconButton>
             </div>

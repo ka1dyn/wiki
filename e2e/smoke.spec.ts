@@ -49,7 +49,7 @@ const titleHeading = (page: Page, title: string) =>
  * Today the trigger is an svg inside the header (audit P1 #4). Once phase 3 turns it into a button, the first branch is used.
  */
 async function openMenu(page: Page) {
-  const button = page.getByRole("button", { name: /^노트\s*\d|메뉴|menu|사이드바|navigation/i });
+  const button = page.getByRole("button", { name: /^메모\s*\d|메뉴|menu|사이드바|navigation/i });
   if (await button.count()) await button.first().click();
   else await page.locator("header svg").first().click();
 }

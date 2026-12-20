@@ -24,7 +24,7 @@ const folderOf = (slug: string) =>
  * 히어로의 볼트 패널. 사이드바와 같은 NoteTree를 어두운 톤으로 쓴다.
  * - 폴더 접기·펼치기
  * - 전체 ↔ 출판 전환: 메모가 접혀 사라지고 출판글이 있는 폴더만 펼쳐진다 (이 페이지의 핵심 모션)
- * - 노트에 포인터·포커스를 두면 하단에 설명과 날짜·읽는 시간이 나타난다
+ * - 메모에 포인터·포커스를 두면 하단에 설명과 날짜·읽는 시간이 나타난다
  */
 export default function HeroVault({
   tree,
@@ -98,7 +98,7 @@ export default function HeroVault({
       >
         <PreviewLayer visible={!active}>
           <span className="truncate">
-            {latest ? `최근 노트 · ${folderOf(latest.path)}` : "최근 노트"}
+            {latest ? `최근 메모 · ${folderOf(latest.path)}` : "최근 메모"}
           </span>
           {latest && <span className="tabular-nums">{shortDate(latest.date)}</span>}
         </PreviewLayer>

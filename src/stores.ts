@@ -5,7 +5,7 @@ import { immer } from "zustand/middleware/immer";
 export const useNavTriggerStore = create<NavTriggerStore>()(
   immer(
     devtools((set) => ({
-      // 기본은 전체 노트. 출판된 글은 트리에서 점으로 표시된다.
+      // 기본은 전체 메모. 출판된 글은 트리에서 점으로 표시된다.
       isPublish: false,
       open: false,
       expand: 0,

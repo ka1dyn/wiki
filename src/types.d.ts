@@ -29,7 +29,7 @@ interface TreeObj {
   isPublish?: boolean;
 }
 
-// 클라이언트용 가벼운 노트 트리 (본문 제외)
+// 클라이언트용 가벼운 메모 트리 (본문 제외)
 interface VaultNote {
   kind: "note";
   slug: string;

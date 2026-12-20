@@ -122,7 +122,7 @@ const buildVaultTree = (): VaultNode[] => {
     });
   });
 
-  // 폴더 먼저: 출판글이 많은 폴더부터, 같으면 이름순. 노트는 작성일순.
+  // 폴더 먼저: 출판글이 많은 폴더부터, 같으면 이름순. 메모는 작성일순.
   const sortTree = (nodes: VaultNode[]) => {
     nodes.sort((a, b) => {
       if (a.kind !== b.kind) return a.kind === "folder" ? -1 : 1;
@@ -175,7 +175,7 @@ export function getSeriesNav(slug: string) {
   };
 }
 
-/** 시리즈가 없는 글: 같은 폴더의 다른 노트 */
+/** 시리즈가 없는 글: 같은 폴더의 다른 메모 */
 export function getFolderSiblings(slug: string) {
   const folder = folderSegments(slug).join("/");
   return Object.keys(posts)

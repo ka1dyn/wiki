@@ -28,7 +28,7 @@ export default function Header({ noteCount }: { noteCount: number }) {
           className="shrink-0 inline-flex items-center gap-2 h-9 pl-2.5 pr-3 rounded-lg border border-border-strong bg-card text-sm font-medium text-foreground transition-colors hover:bg-background"
         >
           <Menu className="size-4" aria-hidden />
-          노트
+          메모
           <span className="text-xs text-muted-foreground tabular-nums">
             {noteCount}
           </span>

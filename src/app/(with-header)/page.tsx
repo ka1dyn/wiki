@@ -49,13 +49,13 @@ export default function Page() {
               Kaidyn Wiki
             </h1>
             <p className="mt-5 sm:mt-[22px] max-w-[22em] font-serif text-xl sm:text-[22px] leading-[1.55]">
-              공부하며 쓴 노트{" "}
+              공부하며 쓴 메모{" "}
               <em className="not-italic tabular-nums text-on-dark-accent">{stats.total}</em>개 중{" "}
               <em className="not-italic tabular-nums text-on-dark-accent">{stats.published}</em>
               편을 다듬어 글로 공개합니다.
             </p>
             <p className="mt-3.5 max-w-[34em] text-[15px] text-on-dark-muted">
-              프론트엔드 개발자 ka1dyn의 위키입니다. Obsidian에 쓴 노트가 그대로 이 사이트에 배포됩니다.
+              프론트엔드 개발자 ka1dyn의 위키입니다. Obsidian에 쓴 메모가 그대로 이 사이트에 배포됩니다.
             </p>
             <div className="mt-9 flex flex-wrap gap-2.5">
               <Link
@@ -65,7 +65,7 @@ export default function Page() {
                 글 읽기 <ArrowRight className="size-4" aria-hidden />
               </Link>
               <OpenNotesButton className="inline-flex items-center h-11 px-[18px] rounded-lg border border-on-dark/22 text-[15px] font-semibold transition-colors hover:bg-on-dark/6">
-                노트 둘러보기
+                메모 둘러보기
               </OpenNotesButton>
             </div>
             <p className="mt-7 flex flex-wrap gap-x-3.5 text-[13px] text-on-dark-subtle">

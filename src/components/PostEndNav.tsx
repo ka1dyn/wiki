@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 /**
  * 글 끝 내비게이션 (글 끝의 빈 공간을 대신한다).
  * - 시리즈 글: 시리즈 목록 + 이전/다음
- * - 시리즈가 없는 글: 같은 폴더의 다른 노트
+ * - 시리즈가 없는 글: 같은 폴더의 다른 메모
  */
 export default function PostEndNav({ slug }: { slug: string }) {
   const posts = getPosts();
@@ -81,8 +81,8 @@ export default function PostEndNav({ slug }: { slug: string }) {
   if (siblings.length === 0) return null;
 
   return (
-    <nav aria-label="같은 폴더의 노트" className="rounded-[10px] border border-border bg-card px-6 sm:px-7 py-6">
-      <h2 className="mb-3 text-lg font-bold">같은 폴더의 노트</h2>
+    <nav aria-label="같은 폴더의 메모" className="rounded-[10px] border border-border bg-card px-6 sm:px-7 py-6">
+      <h2 className="mb-3 text-lg font-bold">같은 폴더의 메모</h2>
       <ul>
         {siblings.map((s) => (
           <li key={s.slug} className="flex items-center gap-3 border-t border-border py-2 text-[15px]">

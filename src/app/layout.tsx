@@ -16,7 +16,7 @@ const notoSerifKR = Noto_Serif_KR({
 });
 
 const SITE_DESCRIPTION =
-  "Obsidian에 쓴 노트가 그대로 배포되는 프론트엔드 개발자 ka1dyn의 위키입니다.";
+  "Obsidian에 쓴 메모가 그대로 배포되는 프론트엔드 개발자 ka1dyn의 위키입니다.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://blog.ka1dyn.com"),

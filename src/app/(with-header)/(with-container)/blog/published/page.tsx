@@ -8,7 +8,7 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "글",
-  description: "노트 중에서 다듬어 공개한 글 목록입니다.",
+  description: "메모 중에서 다듬어 공개한 글 목록입니다.",
 };
 
 const PER_PAGE = 10;
@@ -73,7 +73,7 @@ export default async function Page({
       <p className="mt-1.5 text-muted-foreground">
         {series !== "전체"
           ? `${series} 시리즈의 글입니다.`
-          : "노트 중에서 다듬어 공개한 글입니다."}
+          : "메모 중에서 다듬어 공개한 글입니다."}
       </p>
 
       <div className="mt-7 flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-3 border-y border-border">

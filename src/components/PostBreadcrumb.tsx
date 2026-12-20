@@ -5,7 +5,7 @@ import React from "react";
 import { useNavTriggerStore } from "@/stores";
 
 /**
- * 글 상단 경로. 각 폴더를 누르면 노트 트리가 열리고 그 폴더까지 펼쳐진다.
+ * 글 상단 경로. 각 폴더를 누르면 메모 트리가 열리고 그 폴더까지 펼쳐진다.
  * 일상 글은 폴더가 없으므로 일상 목록으로 연결한다.
  */
 export default function PostBreadcrumb({
@@ -34,7 +34,7 @@ export default function PostBreadcrumb({
           <>
             <li>
               <button type="button" onClick={() => navOpen()} className={itemClass}>
-                노트
+                메모
               </button>
             </li>
             {folders.map((name, i) => {
