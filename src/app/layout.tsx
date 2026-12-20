@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Noto_Serif_KR } from "next/font/google";
 import "./globals.css";
-import { Suspense } from "react";
 import Overlay from "@/components/Overlay";
 import NavClient from "@/components/NavClient";
 import Footer from "@/components/Footer";
@@ -48,13 +47,13 @@ export default function RootLayout({
     <html lang="ko" className={notoSerifKR.variable}>
       <body className="antialiased bg-background text-foreground font-sans">
         <div className="root flex w-full min-h-screen">
-          <Suspense>
-            <NavClient
-              tree={tree}
-              total={stats.total}
-              published={stats.published}
-            />
-          </Suspense>
+          {/* Suspense 없이 루트와 함께 하이드레이션한다. 경계를 두면 먼저 하이드레이션된
+              링크로 이동한 뒤 이 영역이 새 pathname으로 하이드레이션되어 불일치가 난다. */}
+          <NavClient
+            tree={tree}
+            total={stats.total}
+            published={stats.published}
+          />
 
           <Overlay />
 
