@@ -174,7 +174,7 @@ export default function SeriesTabs({ series }: { series: SeriesNav[] }) {
       {(current.prev || current.next) && (
         <div
           key={`${current.name}-pager`}
-          className="grid gap-3.5 sm:grid-cols-2 animate-in fade-in duration-300"
+          className="grid gap-x-8 gap-y-4 px-1 pt-2 sm:grid-cols-2 animate-in fade-in duration-300"
         >
           {current.prev ? (
             <PagerLink item={current.prev} dir="prev" />
@@ -199,7 +199,7 @@ function PagerLink({
     <Link
       href={`/blog${item.slug}`}
       className={cn(
-        "group rounded-[10px] border border-border bg-card px-5 py-4 transition-colors hover:border-border-strong",
+        "group block rounded-md py-1 outline-offset-4",
         dir === "next" && "sm:text-right",
       )}
     >
@@ -209,11 +209,21 @@ function PagerLink({
           dir === "next" && "sm:justify-end",
         )}
       >
-        {dir === "prev" && <ArrowLeft className="size-3.5" aria-hidden />}
+        {dir === "prev" && (
+          <ArrowLeft
+            className="size-3.5 transition-transform duration-200 group-hover:-translate-x-0.5"
+            aria-hidden
+          />
+        )}
         {dir === "prev" ? "이전 글" : "다음 글"}
-        {dir === "next" && <ArrowRight className="size-3.5" aria-hidden />}
+        {dir === "next" && (
+          <ArrowRight
+            className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+            aria-hidden
+          />
+        )}
       </span>
-      <span className="mt-0.5 block font-serif text-base font-bold group-hover:text-primary-text">
+      <span className="mt-1 block font-serif text-base font-bold transition-colors group-hover:text-primary-text">
         {item.title}
       </span>
     </Link>
