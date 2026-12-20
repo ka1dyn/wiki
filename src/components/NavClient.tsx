@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronsDownUp, ChevronsUpDown, X } from "lucide-react";
 import { useShallow } from "zustand/shallow";
-import { ancestorsOf, cn } from "@/lib/utils";
+import { ancestorsOf, cn, scrollBehavior } from "@/lib/utils";
 import { useNavTriggerStore } from "@/stores";
 import { useMediaQuery } from "@/lib/hooks";
 import { BreakPointQuery } from "@/enums";
@@ -81,7 +81,7 @@ export default function NavClient({ tree, total, published }: NavClientProps) {
       const el = treeRef.current?.querySelector<HTMLElement>(
         `[data-folder-path="${CSS.escape(reveal.path)}"]`,
       );
-      el?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      el?.scrollIntoView({ block: "nearest", behavior: scrollBehavior() });
       el?.focus({ preventScroll: true });
     }, 360);
     return () => window.clearTimeout(id);

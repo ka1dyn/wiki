@@ -134,6 +134,13 @@ export const getHeadingScrollTop = (el: Element): number =>
 // 진행 중인 재조준 세션. 새 목차 클릭이 오면 이전 세션을 끊는다.
 let cancelHeadingScroll: (() => void) | null = null;
 
+/** 동작 줄이기 설정이면 JS 스크롤도 즉시 이동한다 (CSS 규칙은 JS 스크롤을 못 막는다) */
+export const scrollBehavior = (): ScrollBehavior =>
+  typeof window !== "undefined" &&
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ? "auto"
+    : "smooth";
+
 export const smoothScrollToHeading = (el: Element): void => {
   cancelHeadingScroll?.();
 
@@ -144,7 +151,7 @@ export const smoothScrollToHeading = (el: Element): void => {
       document.documentElement.scrollHeight - window.innerHeight,
     );
   let target = reachable();
-  const go = () => window.scrollTo({ top: target, behavior: "smooth" });
+  const go = () => window.scrollTo({ top: target, behavior: scrollBehavior() });
 
   go(); // 즉시 출발
   if (typeof ResizeObserver === "undefined") return;
