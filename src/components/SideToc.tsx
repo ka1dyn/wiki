@@ -96,9 +96,15 @@ export default function SideToc({ tocData }: SideToc) {
     };
     measureFit();
     window.addEventListener("resize", measureFit);
-    // 본문 높이/레이아웃 변화 시에도 재측정
+    // 본문 높이/레이아웃 변화 시에도 재측정.
+    // 메모 사이드바(2xl에서는 본문을 밀어냄)가 열리고 닫히면 창 크기와 body 크기는 그대로고
+    // 본문 영역(main) 폭만 바뀐다. main도 관찰해야 닫은 뒤 다시 나타난다.
     const ro = new ResizeObserver(measureFit);
     ro.observe(document.body);
+    const main = rootRef.current?.closest("main");
+    if (main) ro.observe(main);
+    // 웹폰트가 늦게 로드되면 본문 폭(90ch)이 바뀐다
+    document.fonts?.ready.then(measureFit);
     return () => {
       window.removeEventListener("resize", measureFit);
       ro.disconnect();
