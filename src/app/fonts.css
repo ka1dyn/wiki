@@ -1,141 +1,47 @@
-@font-face {
-  font-family: "Noto Serif KR";
-  src: url("@/fonts/NotoSerifKR-Black.ttf");
-  font-weight: 900;
-  font-display: swap;
-}
+/*
+ * 서체 규칙
+ * - 제목·워드마크: Noto Serif KR 400/700 (layout.tsx에서 next/font/google로 로드, 유니코드 범위별 분할)
+ * - 본문·UI·메타: Pretendard 400/500/600/700
+ * - 코드: 시스템 모노
+ *
+ * Pretendard는 KS X 1001 완성형 한글 2,350자 + 라틴·기호로 서브셋한 파일이다 (굵기당 약 190KB).
+ * 서브셋에 없는 드문 글자는 시스템 한글 서체로 대체된다.
+ */
 
 @font-face {
-  font-family: "Noto Serif KR";
-  src: url("@/fonts/NotoSerifKR-ExtraBold.ttf");
-  font-weight: 800;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Noto Serif KR";
-  src: url("@/fonts/NotoSerifKR-Bold.ttf");
-  font-weight: 700;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Noto Serif KR";
-  src: url("@/fonts/NotoSerifKR-SemiBold.ttf");
-  font-weight: 600;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Noto Serif KR";
-  src: url("@/fonts/NotoSerifKR-Medium.ttf");
-  font-weight: 500;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Noto Serif KR";
-  src: url("@/fonts/NotoSerifKR-Regular.ttf");
+  font-family: "Pretendard";
   font-weight: 400;
   font-display: swap;
-}
-
-@font-face {
-  font-family: "Noto Serif KR";
-  src: url("@/fonts/NotoSerifKR-Light.ttf");
-  font-weight: 300;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Noto Serif KR";
-  src: url("@/fonts/NotoSerifKR-ExtraLight.ttf");
-  font-weight: 200;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Pretendard";
-  font-weight: 900;
-  font-display: swap;
-  src:
-    local("Pretendard Black"),
-    url(@/fonts/Pretendard-Black.woff2) format("woff2");
-}
-
-@font-face {
-  font-family: "Pretendard";
-  font-weight: 800;
-  font-display: swap;
-  src:
-    local("Pretendard ExtraBold"),
-    url(@/fonts/Pretendard-ExtraBold.woff2) format("woff2");
-}
-
-@font-face {
-  font-family: "Pretendard";
-  font-weight: 700;
-  font-display: swap;
-  src:
-    local("Pretendard Bold"),
-    url(@/fonts/Pretendard-Bold.woff2) format("woff2");
-}
-
-@font-face {
-  font-family: "Pretendard";
-  font-weight: 600;
-  font-display: swap;
-  src:
-    local("Pretendard SemiBold"),
-    url(@/fonts/Pretendard-SemiBold.woff2) format("woff2");
+  src: url(@/fonts/Pretendard-Regular.subset.woff2) format("woff2");
 }
 
 @font-face {
   font-family: "Pretendard";
   font-weight: 500;
   font-display: swap;
-  src:
-    local("Pretendard Medium"),
-    url(@/fonts/Pretendard-Medium.woff2) format("woff2");
+  src: url(@/fonts/Pretendard-Medium.subset.woff2) format("woff2");
 }
 
 @font-face {
   font-family: "Pretendard";
-  font-weight: 400;
+  font-weight: 600;
   font-display: swap;
-  src:
-    local("Pretendard Regular"),
-    url(@/fonts/Pretendard-Regular.woff2) format("woff2");
+  src: url(@/fonts/Pretendard-SemiBold.subset.woff2) format("woff2");
 }
 
 @font-face {
   font-family: "Pretendard";
-  font-weight: 300;
+  font-weight: 700;
   font-display: swap;
-  src:
-    local("Pretendard Light"),
-    url(@/fonts/Pretendard-Light.woff2) format("woff2");
-}
-
-@font-face {
-  font-family: "Pretendard";
-  font-weight: 200;
-  font-display: swap;
-  src:
-    local("Pretendard ExtraLight"),
-    url(@/fonts/Pretendard-ExtraLight.woff2) format("woff2");
-}
-
-@font-face {
-  font-family: "Pretendard";
-  font-weight: 100;
-  font-display: swap;
-  src:
-    local("Pretendard Thin"),
-    url(@/fonts/Pretendard-Thin.woff2) format("woff2");
+  src: url(@/fonts/Pretendard-Bold.subset.woff2) format("woff2");
 }
 
 @theme {
-  --font-noto-serif: "Noto Serif KR", serif;
-  --font-pretendard: "Pretendard", serif;
+  --font-sans:
+    "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+    "Malgun Gothic", sans-serif;
+  --font-serif: var(--font-noto-serif-kr), "Noto Serif KR", serif;
+  --font-mono:
+    ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas,
+    monospace;
 }

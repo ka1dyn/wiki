@@ -4,8 +4,7 @@
 @import "./fonts.css";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "../theme/prism-darcula.css";
-/* @import "../theme/prism-duotone-light.css"; */
+@import "../theme/prism-warm.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -18,6 +17,8 @@
   --popover: #fefbf6;
   --popover-foreground: #3d3529;
   --primary: #8b7355;
+  /* 작은 글자·링크용 primary (카드 배경 대비 5.8:1). 채움·버튼은 --primary */
+  --primary-text: #74603f;
   --primary-foreground: #fefbf6;
   --secondary: #e8dcc8;
   --secondary-foreground: #3d3529;
@@ -27,7 +28,8 @@
   --accent-foreground: #3d3529;
   --destructive: #c45d5d;
   --destructive-foreground: #ffffff;
-  --border: rgba(231, 130, 7, 0.15);
+  --border: rgba(139, 115, 85, 0.18);
+  --border-strong: rgba(139, 115, 85, 0.32);
   --input: transparent;
   --input-background: #fefbf6;
   --switch-background: #d4c4a8;
@@ -58,6 +60,19 @@
     0 4px 12px rgba(139, 115, 85, 0.12), 0 2px 6px rgba(139, 115, 85, 0.16);
 
   --background-dark: #1e1b16;
+  /* 어두운 면(히어로·푸터) 위 텍스트 */
+  --on-dark: #f5f1e8;
+  --on-dark-muted: #b8ad9c; /* 7.8:1 */
+  --on-dark-subtle: #9c907e; /* 5.5:1 */
+  --on-dark-accent: #d9c4a0;
+
+  /* 카테고리 (카드 배경 대비 모두 5.9:1 이상) */
+  --cat-general: #6b5d4f;
+  --cat-feature: #4f6a10;
+  --cat-fix: #a3433f;
+  --cat-perf: #245f88;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .dark {
@@ -144,6 +159,13 @@
   --radius-4xl: calc(var(--radius) + 16px);
 
   --color-background-dark: var(--background-dark);
+  --color-primary-text: var(--primary-text);
+  --color-border-strong: var(--border-strong);
+  --color-on-dark: var(--on-dark);
+  --color-on-dark-muted: var(--on-dark-muted);
+  --color-on-dark-subtle: var(--on-dark-subtle);
+  --color-on-dark-accent: var(--on-dark-accent);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
   --animate-slide-in-left: slide-in-left 0.8s ease-out 0.2s forwards;
   --animate-slide-in-up: slide-in-up 1s ease-out forwards;
@@ -173,11 +195,44 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
   }
   body {
-    @apply bg-background text-foreground;
-    overflow-y: overlay;
+    @apply bg-background text-foreground font-sans;
+    /* 한국어는 어절 단위로 줄바꿈하고, 긴 URL·영단어만 필요할 때 끊는다 */
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    text-wrap: balance;
+    letter-spacing: -0.01em;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: var(--accent);
+    color: var(--foreground);
+  }
+  :focus-visible {
+    outline: 2px solid var(--primary-text);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 
   /* 스크롤바의 폭 너비 */
@@ -213,18 +268,18 @@
   }
 
   .code-line.inserted {
-    background-color: rgba(16, 185, 129, 0.2); /* Set inserted line (+) color */
+    background-color: rgba(169, 193, 138, 0.16); /* Set inserted line (+) color */
   }
 
   .code-line.deleted {
-    background-color: rgba(239, 68, 68, 0.2); /* Set deleted line (-) color */
+    background-color: rgba(212, 165, 160, 0.16); /* Set deleted line (-) color */
   }
 
   .highlight-line {
     margin-left: -16px;
     margin-right: -16px;
-    background-color: rgba(55, 65, 81, 0.5); /* Set highlight bg color */
-    border-left: 4px solid rgb(59, 130, 246); /* Set highlight accent border color */
+    background-color: rgba(217, 196, 160, 0.1); /* Set highlight bg color */
+    border-left: 4px solid #d9a86c; /* Set highlight accent border color */
   }
 
   .line-number::before {
@@ -233,7 +288,63 @@
     text-align: right;
     margin-right: 16px;
     margin-left: -8px;
-    color: rgb(156, 163, 175); /* Line number color */
+    color: #8a7f6e; /* Line number color (장식용) */
     content: attr(line);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * 히어로 글로우 (HeroBackground.tsx)
+ * 포인터를 그대로 따라가며, 히어로에 data-lit가 있을 때만 보인다.
+ * ------------------------------------------------------------------------- */
+@layer components {
+  .hero-glow {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 0;
+    width: 560px;
+    height: 560px;
+    margin: -280px 0 0 -280px;
+    border-radius: 9999px;
+    pointer-events: none;
+    background: radial-gradient(
+      closest-side,
+      rgba(196, 160, 106, 0.16),
+      rgba(196, 160, 106, 0.05) 55%,
+      transparent
+    );
+    transform: translate3d(var(--glow-x, 0), var(--glow-y, 0), 0);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+  [data-lit] > .hero-glow {
+    opacity: 1;
+    transition-duration: 0.45s;
+  }
+
+  /* 패널 근처에서 테두리에 맺히는 빛 */
+  .hero-vault::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: 13px;
+    padding: 1px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s var(--ease-out-expo);
+    background: radial-gradient(
+      260px circle at var(--light-x, 50%) var(--light-y, 50%),
+      rgba(217, 196, 160, 0.55),
+      transparent 65%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+  [data-lit] .hero-vault::before {
+    opacity: 1;
   }
 }

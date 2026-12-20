@@ -1,0 +1,152 @@
+/**
+ * Warm dark — 사이트 팔레트(크림·카키) 계열의 코드 테마.
+ * 배경 #24211b 기준으로 본문 토큰은 모두 5:1 이상 (줄 번호만 장식용 4:1).
+ * 구조는 기존 prism-darcula.css를 따르고 색과 크기만 바꿨다.
+ */
+
+code,
+pre {
+  color: #e9e2d4;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  direction: ltr;
+  text-align: left;
+  white-space: pre;
+  word-spacing: normal;
+  word-break: normal;
+  line-height: 1.7;
+  tab-size: 4;
+  hyphens: none;
+}
+
+pre::selection,
+pre ::selection,
+code::selection,
+code ::selection {
+  color: inherit;
+  background: rgba(217, 196, 160, 0.28);
+}
+
+/* Code blocks */
+pre {
+  padding: 1rem 1.25rem;
+  margin: 0;
+  width: 100%;
+  min-width: 0;
+  overflow: auto;
+  background: #24211b;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+img {
+  margin: 2em 0;
+}
+
+/* Inline code */
+:not(pre) > code {
+  color: var(--color-foreground);
+  background: color-mix(in srgb, var(--color-secondary) 70%, transparent);
+  padding: 0.1em 0.35em;
+  border-radius: 0.3em;
+  white-space: wrap;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  font-size: 0.88em;
+}
+
+.token.comment,
+.token.prolog,
+.token.cdata {
+  color: #9c907e;
+}
+
+.token.delimiter,
+.token.boolean,
+.token.keyword,
+.token.selector,
+.token.important,
+.token.atrule {
+  color: #d9a86c;
+}
+
+.token.operator,
+.token.punctuation,
+.token.attr-name {
+  color: #cfc6b6;
+}
+
+.token.tag,
+.token.tag .punctuation,
+.token.doctype,
+.token.builtin {
+  color: #e7c98f;
+}
+
+.token.entity,
+.token.number,
+.token.symbol {
+  color: #d4a5a0;
+}
+
+.token.property,
+.token.constant,
+.token.variable {
+  color: #c7b3d9;
+}
+
+.token.string,
+.token.char {
+  color: #a9c18a;
+}
+
+.token.attr-value,
+.token.attr-value .punctuation {
+  color: #a9c18a;
+}
+
+.token.attr-value .punctuation:first-child {
+  color: #cfc6b6;
+}
+
+.token.url {
+  color: #9fc3d6;
+  text-decoration: underline;
+}
+
+.token.function {
+  color: #e7c98f;
+}
+
+.token.regex {
+  background: rgba(169, 193, 138, 0.12);
+}
+
+.token.bold {
+  font-weight: bold;
+}
+
+.token.italic {
+  font-style: italic;
+}
+
+.token.inserted {
+  background: rgba(169, 193, 138, 0.16);
+}
+
+.token.deleted {
+  background: rgba(212, 165, 160, 0.16);
+}
+
+code.language-css .token.property,
+code.language-css .token.property + .token.punctuation {
+  color: #cfc6b6;
+}
+
+code.language-css .token.id,
+code.language-css .token.selector > .token.class,
+code.language-css .token.selector > .token.attribute,
+code.language-css .token.selector > .token.pseudo-class,
+code.language-css .token.selector > .token.pseudo-element {
+  color: #e7c98f;
+}
