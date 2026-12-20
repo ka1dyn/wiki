@@ -1,157 +1,145 @@
+import type { Metadata } from "next";
 import BreadCrumbUpdater from "@/components/BreadCrumbUpdater";
-import Category from "@/components/Category";
-import { getAllSeries, getPublishedPosts } from "@/lib/posts";
-import { cn, dateFormat } from "@/lib/utils";
-import { Filter } from "lucide-react";
+import CategorySelect from "@/components/CategorySelect";
+import PostRow from "@/components/PostRow";
+import { getAllSeries, getPublishedPosts, readMinutes } from "@/lib/posts";
+import { cn } from "@/lib/utils";
 import Link from "next/link";
-import AnimatedGrid from "./AnimatedGrid";
+
+export const metadata: Metadata = {
+  title: "글",
+  description: "노트 중에서 다듬어 공개한 글 목록입니다.",
+};
+
+const PER_PAGE = 10;
+
+const listHref = (series: string, category: string, page = 1) => {
+  const params = new URLSearchParams();
+  if (series !== "전체") params.set("series", series);
+  if (category !== "전체") params.set("category", category);
+  if (page > 1) params.set("page", String(page));
+  const qs = params.toString();
+  return `/blog/published${qs ? `?${qs}` : ""}`;
+};
 
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ category: string; series: string }>;
+  searchParams: Promise<{ category?: string; series?: string; page?: string }>;
 }) {
-  let { category, series } = await searchParams;
-  if (!category) category = "전체";
-  if (!series) series = "전체";
+  const params = await searchParams;
+  const category = params.category || "전체";
+  const series = params.series || "전체";
 
   const { published, sortedSlugs } = getPublishedPosts();
   const seriesInfo = getAllSeries();
 
   const slugs = sortedSlugs.filter((slug) => {
-    const post = published[slug];
-    const { front } = post;
-    const {
-      category: frontCategory,
-      series: frontSeries,
-      recommended: frontRecommended,
-    } = front;
-
-    const filterCategory =
-      category === "전체" ||
-      (category === "추천" && frontRecommended) ||
-      category === frontCategory;
-    const filterSeries = series === "전체" || frontSeries.includes(series);
-
-    return filterCategory && filterSeries;
+    const { category: c, series: s, recommended } = published[slug].front;
+    const byCategory =
+      category === "전체" || (category === "추천" && recommended) || category === c;
+    const bySeries = series === "전체" || s.includes(series);
+    return byCategory && bySeries;
   });
-  const publishedCount = slugs.length;
 
-  const recentUpdated =
-    slugs.length === 0
-      ? "-"
-      : dateFormat(new Date(published[slugs[0]].front.date));
+  const totalPages = Math.max(1, Math.ceil(slugs.length / PER_PAGE));
+  const page = Math.min(Math.max(1, Number(params.page) || 1), totalPages);
+  const pageSlugs = slugs.slice((page - 1) * PER_PAGE, page * PER_PAGE);
 
-  const isSeries = series !== "전체";
+  const isFiltered = series !== "전체" || category !== "전체";
 
   return (
     <div className="flex flex-col">
       <BreadCrumbUpdater path={"/Published"} />
 
-      <div className="flex flex-col items-center md:items-start mb-16">
-        <div className="text-3xl mb-6 font-semibold">모음집</div>
-        <div className="flex justify-center md:justify-start flex-wrap gap-3">
-          {Object.entries(seriesInfo).map(([key, value], index) => (
+      <h1 className="flex items-baseline gap-3 text-4xl font-bold tracking-[-0.02em]">
+        글
+        <span className="font-sans text-[15px] font-medium tracking-normal text-muted-foreground tabular-nums">
+          {slugs.length}편
+        </span>
+      </h1>
+      <p className="mt-1.5 text-muted-foreground">
+        {series !== "전체"
+          ? `${series} 시리즈의 글입니다.`
+          : "노트 중에서 다듬어 공개한 글입니다."}
+      </p>
+
+      <div className="mt-7 flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-3 border-y border-border">
+        <nav aria-label="시리즈" className="flex flex-wrap items-center gap-1.5">
+          <span className="mr-1.5 text-[13px] text-muted-foreground">시리즈</span>
+          {Object.entries(seriesInfo).map(([name, count]) => {
+            const active = series === name;
+            return (
+              <Link
+                key={name}
+                href={listHref(name, category)}
+                aria-current={active ? "page" : undefined}
+                scroll={false}
+                className={cn(
+                  "rounded-full px-[11px] py-[5px] text-sm transition-colors",
+                  active
+                    ? "bg-foreground text-card"
+                    : "text-muted-foreground hover:bg-primary/8 hover:text-foreground",
+                )}
+              >
+                {name}
+                <span className="ml-1.5 text-xs opacity-75 tabular-nums">{count}</span>
+              </Link>
+            );
+          })}
+        </nav>
+        <CategorySelect series={series} category={category} />
+      </div>
+
+      {pageSlugs.length > 0 ? (
+        <ul>
+          {pageSlugs.map((slug) => {
+            const { front, content } = published[slug];
+            return (
+              <PostRow
+                key={slug}
+                href={`/blog${slug}`}
+                title={front.title}
+                description={front.description}
+                date={front.date}
+                minutes={readMinutes(content)}
+                category={front.category}
+              />
+            );
+          })}
+        </ul>
+      ) : (
+        <div className="py-20 text-center text-muted-foreground">
+          조건에 맞는 글이 없습니다.
+          {isFiltered && (
             <Link
-              href={`/blog/published?series=${key}`}
-              key={key}
-              className={cn(
-                "px-4 py-2 rounded-lg bg-accent/10 border border-primary/30 text-foreground text-sm hover:bg-primary/90 hover:text-white transition-all duration-300 ease-out backdrop-blur-sm group",
-                "animate-slide-in-up opacity-0",
-                "cursor-pointer z-30",
-                series === key && "bg-primary/90 text-white",
-              )}
-              style={{ animationDelay: `${index * 0.1}s` }}
+              href="/blog/published"
+              className="ml-2 text-primary-text underline underline-offset-4"
             >
-              <span className="transition-colors mr-1">#</span>
-              {key}
-              <span className="ml-2 text-xs opacity-60 group-hover:opacity-100 transition-opacity">
-                {value}편
-              </span>
+              필터 초기화
+            </Link>
+          )}
+        </div>
+      )}
+
+      {totalPages > 1 && (
+        <nav aria-label="페이지" className="mt-10 flex justify-center gap-1">
+          {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
+            <Link
+              key={n}
+              href={listHref(series, category, n)}
+              aria-current={n === page ? "page" : undefined}
+              className={cn(
+                "min-w-9 h-9 px-2 grid place-items-center rounded-md text-sm tabular-nums",
+                n === page
+                  ? "bg-foreground text-card font-semibold"
+                  : "text-muted-foreground hover:bg-primary/8 hover:text-foreground",
+              )}
+            >
+              {n}
             </Link>
           ))}
-        </div>
-      </div>
-
-      <div className="relative flex flex-col md:flex-row justify-between mb-8 md:mb-12">
-        <div className="flex flex-col gap-6 md:m-0">
-          <div className="flex flex-col items-center md:items-start">
-            <h1 className="text-3xl mb-2 font-semibold">
-              <span className="-translate-y-0.5">출판글</span>
-            </h1>
-            <p className="hidden text-foreground md:block">
-              {isSeries ? (
-                <span>
-                  <span className="font-semibold underline underline-offset-1">
-                    {series}
-                  </span>{" "}
-                  주제에 관련된 글 모음입니다
-                </span>
-              ) : (
-                "서재에 보관된 모든 글을 둘러보세요"
-              )}
-            </p>
-          </div>
-          <div className="gap-4 text-sm items-center font-light hidden md:flex">
-            <span>
-              총 <span className="font-bold">{publishedCount}편</span>
-            </span>
-            <div className="h-2/3 w-px bg-primary/30"></div>
-            <span>최근 업데이트: {recentUpdated}</span>
-          </div>
-        </div>
-        <div className="flex-col items-center gap-2 hidden md:flex md:gap-3 md:items-end md:absolute md:bottom-0 md:right-0">
-          <div className="flex items-center gap-1">
-            <Filter className="w-4 h-4 text-primary" />
-            <span className="text-foreground text-sm">카테고리 필터</span>
-          </div>
-          <div className="w-fit flex text gap-2 text-primary">
-            <Link href={`/blog/published?series=${series}&category=전체`}>
-              <Category
-                name="전체"
-                bgColor={category === "전체"}
-                className="cursor-pointer"
-              />
-            </Link>
-            <Link href={`/blog/published?series=${series}&category=추천`}>
-              <Category
-                name="추천"
-                bgColor={category === "추천"}
-                className="cursor-pointer"
-              />
-            </Link>
-            <Link href={`/blog/published?series=${series}&category=성능개선`}>
-              <Category
-                name="성능개선"
-                bgColor={category === "성능개선"}
-                className="cursor-pointer"
-              />
-            </Link>
-            <Link href={`/blog/published?series=${series}&category=문제해결`}>
-              <Category
-                name="문제해결"
-                bgColor={category === "문제해결"}
-                className="cursor-pointer"
-              />
-            </Link>
-            <Link href={`/blog/published?series=${series}&category=기능구현`}>
-              <Category
-                name="기능구현"
-                bgColor={category === "기능구현"}
-                className="cursor-pointer"
-              />
-            </Link>
-          </div>
-        </div>
-      </div>
-
-      {/* Grid view */}
-      {slugs.length > 0 ? (
-        <AnimatedGrid slugs={slugs} published={published} />
-      ) : (
-        <div className="py-20 text-center text-muted-foreground bg-card/50 rounded-xl border border-border/50">
-          아직 등록된 글이 없습니다.
-        </div>
+        </nav>
       )}
     </div>
   );
