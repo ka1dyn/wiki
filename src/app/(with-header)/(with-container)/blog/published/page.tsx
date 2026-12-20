@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { listPageMeta } from "@/lib/site";
 import BreadCrumbUpdater from "@/components/BreadCrumbUpdater";
 import CategorySelect from "@/components/CategorySelect";
 import PostRow from "@/components/PostRow";
@@ -6,10 +7,11 @@ import { getAllSeries, getPublishedPosts, readMinutes } from "@/lib/posts";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 
-export const metadata: Metadata = {
-  title: "글",
-  description: "메모 중에서 다듬어 공개한 글 목록입니다.",
-};
+export const metadata: Metadata = listPageMeta(
+  "글",
+  "메모 중에서 다듬어 공개한 글 목록입니다.",
+  "/blog/published",
+);
 
 const PER_PAGE = 10;
 

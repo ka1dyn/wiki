@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
+import { listPageMeta } from "@/lib/site";
 import BreadCrumbUpdater from "@/components/BreadCrumbUpdater";
 import PostRow from "@/components/PostRow";
 import { getDailyPosts, readMinutes } from "@/lib/posts";
 
-export const metadata: Metadata = {
-  title: "일상",
-  description: "평소의 생각이나 일상을 담은 글 목록입니다.",
-};
+export const metadata: Metadata = listPageMeta(
+  "일상",
+  "평소의 생각이나 일상을 담은 글 목록입니다.",
+  "/blog/daily",
+);
 
 export default function Page() {
   const { dailyPosts, dailySortedSlugs } = getDailyPosts();
@@ -21,7 +23,9 @@ export default function Page() {
           {dailySortedSlugs.length}편
         </span>
       </h1>
-      <p className="mt-1.5 text-muted-foreground">평소의 생각이나 일상을 담은 글입니다.</p>
+      <p className="mt-2.5 text-muted-foreground">
+        평소의 생각이나 일상을 담은 글입니다.
+      </p>
 
       {dailySortedSlugs.length > 0 ? (
         <ul className="mt-7 border-t border-border-strong">

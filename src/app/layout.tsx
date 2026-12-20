@@ -5,6 +5,7 @@ import Overlay from "@/components/Overlay";
 import NavClient from "@/components/NavClient";
 import Footer from "@/components/Footer";
 import { getVaultStats, getVaultTree } from "@/lib/posts";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_OG_IMAGE, SITE_URL } from "@/lib/site";
 
 // 제목용 세리프. Google Fonts가 한글을 유니코드 범위별로 잘게 나눠 두므로
 // 페이지에 실제로 쓰인 글자가 속한 조각만 내려받는다.
@@ -15,24 +16,24 @@ const notoSerifKR = Noto_Serif_KR({
   variable: "--font-noto-serif-kr",
 });
 
-const SITE_DESCRIPTION =
-  "Obsidian에 쓴 메모가 그대로 배포되는 프론트엔드 개발자 ka1dyn의 위키입니다.";
-
 export const metadata: Metadata = {
-  metadataBase: new URL("https://blog.ka1dyn.com"),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "Kaidyn Wiki",
-    template: "%s · Kaidyn Wiki",
+    default: SITE_NAME,
+    template: `%s · ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
+  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
-    siteName: "Kaidyn Wiki",
+    siteName: SITE_NAME,
     locale: "ko_KR",
-    title: "Kaidyn Wiki",
+    url: "/",
+    title: SITE_NAME,
     description: SITE_DESCRIPTION,
+    images: [SITE_OG_IMAGE],
   },
-  twitter: { card: "summary" },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({

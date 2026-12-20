@@ -13,66 +13,50 @@ import SideToc from "@/components/SideToc";
 import { imageDims } from "@/lib/imageDims";
 import {
   folderSegments,
-  getDailyPosts,
-  getPosts,
+  getAllSlugParams,
   getSeriesNavs,
   readMinutes,
+  resolveSlug,
+  stripObsidianComments,
+  summarize,
 } from "@/lib/posts";
+import { postPath, SITE_NAME, SITE_OG_IMAGE } from "@/lib/site";
 
-export async function generateStaticParams() {
-  const posts = getPosts();
-  const { dailySortedSlugs } = getDailyPosts();
-  const slugs = [...Object.keys(posts), ...dailySortedSlugs];
-
-  return slugs.map((slug) => {
-    const slugPieces = slug
-      .replace(".md", "")
-      .split("/")
-      .filter((el) => Boolean(el));
-
-    return {
-      slug: slugPieces,
-    };
-  });
+export function generateStaticParams() {
+  return getAllSlugParams();
 }
 
 export const dynamicParams = false;
 
-const resolvePost = async (params: Promise<{ slug: string[] }>) => {
-  const { slug } = await params;
-  const posts = getPosts();
-  const { dailyPosts } = getDailyPosts();
-  const path = `/${slug.map((s) => decodeURIComponent(s)).join("/")}`;
-  const isDaily = !(path in posts);
-  const post = isDaily ? dailyPosts[path] : posts[path];
-  return { path, isDaily, post };
-};
-
-/** Obsidian 주석(%% ... %%)은 공개 페이지에서 뺀다 */
-const stripObsidianComments = (md: string) => md.replace(/%%[\s\S]*?%%/g, "");
-
-const summarize = (md: string) =>
-  stripObsidianComments(md)
-    .replace(/```[\s\S]*?```/g, " ")
-    .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
-    .replace(/[#>*_`\-[\]()]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 120);
+const resolvePost = async (params: Promise<{ slug: string[] }>) =>
+  resolveSlug((await params).slug);
 
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ slug: string[] }>;
 }): Promise<Metadata> {
-  const { post } = await resolvePost(params);
-  const { title, description } = post.front;
+  const { path, isDaily, post } = await resolvePost(params);
+  const { title, description, date, category } = post.front;
   const desc = description || summarize(post.content);
+  const url = postPath(path);
 
   return {
     title,
     description: desc,
-    openGraph: { type: "article", title, description: desc },
+    alternates: { canonical: url },
+    openGraph: {
+      type: "article",
+      siteName: SITE_NAME,
+      locale: "ko_KR",
+      url,
+      title,
+      description: desc,
+      publishedTime: date ? new Date(date).toISOString() : undefined,
+      section: isDaily ? "일상" : category || undefined,
+      images: [SITE_OG_IMAGE],
+    },
+    twitter: { card: "summary_large_image" },
   };
 }
 

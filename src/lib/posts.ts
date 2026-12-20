@@ -195,3 +195,36 @@ export function getFolderSiblings(slug: string) {
     .slice(0, 5)
     .map((s) => ({ slug: s, title: posts[s].front.title, isPublish: posts[s].front.isPublish }));
 }
+
+// ---------------------------------------------------------------------------
+// 글 상세 경로 해석 (글 페이지와 OG 이미지 라우트가 함께 쓴다)
+// ---------------------------------------------------------------------------
+
+/** 글·일상 전체 슬러그를 URL 조각 배열로 (generateStaticParams용) */
+export function getAllSlugParams() {
+  return [...Object.keys(posts), ...dailySortedSlugs].map((slug) => ({
+    slug: slug.split("/").filter(Boolean),
+  }));
+}
+
+/** URL 조각 → 슬러그와 글. 한글 조각은 인코딩된 채로 들어올 수 있다 */
+export function resolveSlug(slug: string[]) {
+  const path = `/${slug.map((s) => decodeURIComponent(s)).join("/")}`;
+  const isDaily = !(path in posts);
+  const post = isDaily ? dailyPosts[path] : posts[path];
+  return { path, isDaily, post };
+}
+
+/** Obsidian 주석(%% ... %%)은 공개 페이지에서 뺀다 */
+export const stripObsidianComments = (md: string) =>
+  md.replace(/%%[\s\S]*?%%/g, "");
+
+/** 설명이 없는 글의 메타 설명: 본문 앞부분을 평문으로 */
+export const summarize = (md: string) =>
+  stripObsidianComments(md)
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
+    .replace(/[#>*_`\-[\]()]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 120);
