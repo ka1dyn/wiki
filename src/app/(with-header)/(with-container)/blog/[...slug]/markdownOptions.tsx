@@ -6,6 +6,7 @@ import { DemoEmbed } from "./DemoEmbed";
 import { DemoCard } from "./DemoCard";
 import { rehypeDemo } from "./markdownDemo";
 import type React from "react";
+import { isExternalHref } from "@/lib/site";
 import CodeBlock from "@/components/CodeBlock";
 
 // 페이지 제목이 h1이므로 마크다운 헤딩은 한 단계씩 내려 렌더링한다 (# → h2, ## → h3, ### → h4).
@@ -52,15 +53,23 @@ export const mdCustomStyle = {
   strong: ({ ...props }) => (
     <strong className="font-semibold text-foreground" {...props} />
   ),
-  a: ({ ...props }) => (
-    <a
-      className="underline underline-offset-4 text-primary mr-2
-      after:content-['↗']
-      after:text-[0.8em]"
-      target="_blank"
-      {...props}
-    />
-  ),
+  // 외부 링크만 새 탭으로 열고 ↗ 표시를 붙인다. 사이트 안 링크·앵커는 같은 탭.
+  a: ({ href, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) =>
+    isExternalHref(href) ? (
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="underline underline-offset-4 text-primary-text after:content-['↗'] after:ml-0.5 after:text-[0.8em]"
+        {...props}
+      />
+    ) : (
+      <a
+        href={href}
+        className="underline underline-offset-4 text-primary-text"
+        {...props}
+      />
+    ),
   // GFM 표 — 넓은 표는 가로 스크롤로 감싸 본문이 안 깨지게
   table: ({ ...props }) => (
     <div className="my-6 overflow-x-auto">
