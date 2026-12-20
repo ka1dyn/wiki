@@ -11,7 +11,9 @@
     "dev": "npm run markdown-ready && next dev",
     "build": "npm run markdown-ready && next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:e2e": "playwright test --project=desktop --project=mobile",
+    "test:baseline": "playwright test --project=baseline-desktop --project=baseline-mobile"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",
@@ -35,6 +37,7 @@
     "zustand": "^5.0.11"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4",
     "@tailwindcss/typography": "^0.5.19",
     "@types/glob": "^8.1.0",
