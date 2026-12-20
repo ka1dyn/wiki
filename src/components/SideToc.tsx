@@ -14,7 +14,8 @@ interface SideToc {
 
 export default function SideToc({ tocData }: SideToc) {
   const [scrollIdx, setScrollIdx] = useState<number>(0);
-  const [fits, setFits] = useState<boolean>(true);
+  // 본문 카드 오른쪽에 남은 자리에 따라 3단계: full(세로줄) → compact(세로줄 없음) → hidden
+  const [layout, setLayout] = useState<TocLayout>({ mode: "full", width: 192, gap: 32 });
   const rootRef = useRef<HTMLElement>(null);
   const prevScrollIdx = useRef<number>(0);
   const filteredTocData = useMemo(() => {
@@ -84,29 +85,30 @@ export default function SideToc({ tocData }: SideToc) {
     };
   }, [filteredTocData]);
 
-  // TOC가 실제로 뷰포트 안에 들어가는지 측정 → 넘치면 숨긴다(확대/리사이즈 대응).
-  // 브레이크포인트 추측 대신 실제 오른쪽 끝을 재므로 제목 길이·폭 변화에 자동 대응.
+  // 본문 카드(article) 오른쪽 끝 ~ 창 오른쪽 끝 사이의 실제 자리를 재서 단계를 고른다.
+  // 브레이크포인트 추측 대신 실측하므로 메모 사이드바·확대·폰트 변화에 자동 대응.
   useEffect(() => {
-    const measureFit = () => {
-      const el = rootRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const MARGIN = 8; // 여유
-      setFits(rect.right <= window.innerWidth - MARGIN);
+    const measure = () => {
+      const article = rootRef.current?.closest("article");
+      if (!article) return;
+      const space = window.innerWidth - VIEWPORT_MARGIN - article.getBoundingClientRect().right;
+      const next = pickLayout(space);
+      setLayout((prev) =>
+        prev.mode === next.mode && prev.width === next.width && prev.gap === next.gap ? prev : next,
+      );
     };
-    measureFit();
-    window.addEventListener("resize", measureFit);
-    // 본문 높이/레이아웃 변화 시에도 재측정.
+    measure();
+    window.addEventListener("resize", measure);
     // 메모 사이드바(2xl에서는 본문을 밀어냄)가 열리고 닫히면 창 크기와 body 크기는 그대로고
-    // 본문 영역(main) 폭만 바뀐다. main도 관찰해야 닫은 뒤 다시 나타난다.
-    const ro = new ResizeObserver(measureFit);
+    // 본문 영역(main) 폭만 바뀐다. main도 관찰해야 한다.
+    const ro = new ResizeObserver(measure);
     ro.observe(document.body);
     const main = rootRef.current?.closest("main");
     if (main) ro.observe(main);
     // 웹폰트가 늦게 로드되면 본문 폭(90ch)이 바뀐다
-    document.fonts?.ready.then(measureFit);
+    document.fonts?.ready.then(measure);
     return () => {
-      window.removeEventListener("resize", measureFit);
+      window.removeEventListener("resize", measure);
       ro.disconnect();
     };
   }, []);
@@ -128,22 +130,41 @@ export default function SideToc({ tocData }: SideToc) {
     marker.style.height = `${item.offsetHeight}px`;
   }, [scrollIdx, filteredTocData]);
 
+  const hidden = layout.mode === "hidden";
+  const compact = layout.mode === "compact";
+
   return (
     <nav
       ref={rootRef}
       aria-label="이 글의 목차"
+      aria-hidden={hidden || undefined}
+      style={{ width: layout.width, marginLeft: layout.gap }}
       className={cn(
-        "sticky top-40 left-0 text-sm text-muted-foreground font-sans",
-        "transition-opacity duration-300 ease-out opacity-100",
-        scrollIdx === 0 && "opacity-0 pointer-events-none",
-        !fits && "opacity-0 pointer-events-none invisible",
+        "sticky top-40 left-0 font-sans text-muted-foreground",
+        // 나타남/사라짐: 살짝 미끄러지며 페이드. visibility도 전환해 사라지는 동안 보이게 둔다.
+        "transition-[opacity,translate,visibility,width,margin-left] duration-300 ease-expo",
+        compact ? "text-[13px]" : "text-sm",
+        hidden
+          ? "invisible opacity-0 translate-x-3 pointer-events-none"
+          : scrollIdx === 0
+            ? "opacity-0 pointer-events-none"
+            : "opacity-100",
       )}
     >
-      <ol ref={listRef} className="relative flex flex-col gap-1.5 pl-3 border-l-2 border-accent/40">
+      <ol
+        ref={listRef}
+        className={cn(
+          "relative flex flex-col gap-1.5 border-l-2 transition-[padding,border-color] duration-300 ease-expo",
+          compact ? "pl-0 border-transparent" : "pl-3 border-accent/40",
+        )}
+      >
         <span
           ref={markerRef}
           aria-hidden
-          className="absolute -left-0.5 top-0 h-0 w-0.5 rounded-full bg-primary opacity-0 transition-[transform,height,opacity] duration-300 ease-expo"
+          className={cn(
+            "absolute -left-0.5 top-0 h-0 w-0.5 rounded-full bg-primary opacity-0 transition-[transform,height,opacity] duration-300 ease-expo",
+            compact && "!opacity-0",
+          )}
         />
         {filteredTocData.map((toc, idx) => (
           <SideTocItem
@@ -156,4 +177,22 @@ export default function SideToc({ tocData }: SideToc) {
       </ol>
     </nav>
   );
+}
+
+type TocLayout = { mode: "full" | "compact" | "hidden"; width: number; gap: number };
+
+const VIEWPORT_MARGIN = 8;
+const FULL = { gap: 32, wideGap: 40, min: 152, max: 224 };
+const COMPACT = { gap: 16, min: 112, max: 168 };
+
+/** 남은 자리(px) → 단계·폭·간격 */
+function pickLayout(space: number): TocLayout {
+  if (space >= FULL.gap + FULL.min) {
+    const gap = space >= FULL.wideGap + FULL.max ? FULL.wideGap : FULL.gap;
+    return { mode: "full", width: Math.min(space - gap, FULL.max), gap };
+  }
+  if (space >= COMPACT.gap + COMPACT.min) {
+    return { mode: "compact", width: Math.min(space - COMPACT.gap, COMPACT.max), gap: COMPACT.gap };
+  }
+  return { mode: "hidden", width: COMPACT.min, gap: COMPACT.gap };
 }

@@ -117,8 +117,8 @@ export default async function Page({
 
       <article className="relative w-[calc(100%+1.5rem)] -mx-3 sm:mx-0 sm:w-full max-w-[90ch] text-foreground flex flex-col gap-4 sm:gap-6">
         {/* 사이드 목차: 본문 카드 오른쪽 바깥에 붙인다 (카드 폭 기준이라 겹치지 않는다).
-            자리가 모자라면 SideToc이 스스로 숨는다. */}
-        <div className="absolute top-0 left-full ml-8 h-full w-40 min-[1360px]:ml-10 min-[1360px]:w-48 2xl:w-56 min-[1800px]:w-64 hidden xl:block">
+            폭·간격은 SideToc이 남은 자리를 재서 정한다 (세로줄 → 세로줄 없음 → 숨김). */}
+        <div className="absolute top-0 left-full h-full hidden xl:block">
           <SideToc tocData={tocData} />
         </div>
 
