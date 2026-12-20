@@ -79,7 +79,8 @@ export default function HeroVault({
         className="h-[332px] overflow-y-auto overscroll-contain p-2 [scrollbar-color:rgba(245,241,232,0.15)_transparent] [scrollbar-width:thin]"
         onPointerLeave={() => setActive(null)}
         onBlur={(e) => {
-          if (!e.currentTarget.contains(e.relatedTarget as Node)) setActive(null);
+          if (!e.currentTarget.contains(e.relatedTarget as Node))
+            setActive(null);
         }}
       >
         <NoteTree
@@ -98,9 +99,11 @@ export default function HeroVault({
       >
         <PreviewLayer visible={!active}>
           <span className="truncate">
-            {latest ? `최근 메모 · ${folderOf(latest.path)}` : "최근 메모"}
+            {latest ? `최근 메모: ${folderOf(latest.path)}` : "최근 메모"}
           </span>
-          {latest && <span className="tabular-nums">{shortDate(latest.date)}</span>}
+          {latest && (
+            <span className="tabular-nums">{shortDate(latest.date)}</span>
+          )}
         </PreviewLayer>
         <PreviewLayer visible={!!active}>
           {active && (
@@ -132,7 +135,9 @@ function PreviewLayer({
       className={cn(
         "absolute inset-0 px-4 sm:px-[18px] py-3 flex justify-between gap-4 [&>span:last-child]:whitespace-nowrap",
         "transition-[opacity,transform] duration-200 ease-expo",
-        visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-1 pointer-events-none",
+        visible
+          ? "opacity-100 translate-y-0"
+          : "opacity-0 translate-y-1 pointer-events-none",
       )}
     >
       {children}
@@ -156,7 +161,9 @@ function SegButton({
       onClick={onClick}
       className={cn(
         "relative z-10 px-2.5 py-[3px] text-[12.5px] transition-colors",
-        pressed ? "text-on-dark" : "text-on-dark-subtle hover:text-on-dark-muted",
+        pressed
+          ? "text-on-dark"
+          : "text-on-dark-subtle hover:text-on-dark-muted",
       )}
     >
       {children}
