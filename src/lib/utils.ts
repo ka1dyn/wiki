@@ -5,6 +5,13 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+/** "/Projects/Ka1dyn Wiki/글" → ["/Projects", "/Projects/Ka1dyn Wiki"] */
+export const ancestorsOf = (slug: string, includeSelf = false) => {
+  const parts = slug.split("/").filter(Boolean);
+  const upto = includeSelf ? parts.length : parts.length - 1;
+  return Array.from({ length: upto }, (_, i) => "/" + parts.slice(0, i + 1).join("/"));
+};
+
 export function dateFormat(date: Date) {
   return date.toLocaleDateString("ko-KR", {
     year: "numeric",
@@ -108,9 +115,9 @@ export const replaceSrc = (src: string) => {
   return publicSrc;
 };
 
-// 헤딩 스크롤 기준 오프셋: sticky 헤더(h-20 = 80px) + 여유 20px.
+// 헤딩 스크롤 기준 오프셋: sticky 헤더(h-16 = 64px) + 여유 20px.
 // 클릭 시 헤딩이 헤더 바로 아래에 오고, TOC 하이라이트도 같은 지점에서 활성화된다.
-export const TOC_SCROLL_OFFSET = 100;
+export const TOC_SCROLL_OFFSET = 84;
 
 // 헤딩이 헤더 아래(TOC_SCROLL_OFFSET 지점)에 오도록 하는 문서 기준 스크롤 위치.
 // 정수로 반올림해 subpixel 오차를 제거한다 — 클릭 착지(scrollTo)와 하이라이트
