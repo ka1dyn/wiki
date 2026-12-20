@@ -34,13 +34,25 @@ export default async function Page({
   const { published, sortedSlugs } = getPublishedPosts();
   const seriesInfo = getAllSeries();
 
-  const slugs = sortedSlugs.filter((slug) => {
-    const { category: c, series: s, recommended } = published[slug].front;
-    const byCategory =
-      category === "전체" || (category === "추천" && recommended) || category === c;
-    const bySeries = series === "전체" || s.includes(series);
-    return byCategory && bySeries;
+  const inCategory = sortedSlugs.filter((slug) => {
+    const { category: c, recommended } = published[slug].front;
+    return category === "전체" || (category === "추천" && recommended) || category === c;
   });
+  const slugs = inCategory.filter(
+    (slug) => series === "전체" || published[slug].front.series.includes(series),
+  );
+
+  // 시리즈 칩의 숫자는 현재 카테고리 기준으로 센다 (전체 = 카테고리에 맞는 글 수)
+  const seriesCounts = Object.keys(seriesInfo).reduce<Record<string, number>>(
+    (acc, name) => {
+      acc[name] =
+        name === "전체"
+          ? inCategory.length
+          : inCategory.filter((slug) => published[slug].front.series.includes(name)).length;
+      return acc;
+    },
+    {},
+  );
 
   const totalPages = Math.max(1, Math.ceil(slugs.length / PER_PAGE));
   const page = Math.min(Math.max(1, Number(params.page) || 1), totalPages);
@@ -67,8 +79,10 @@ export default async function Page({
       <div className="mt-7 flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-3 border-y border-border">
         <nav aria-label="시리즈" className="flex flex-wrap items-center gap-1.5">
           <span className="mr-1.5 text-[13px] text-muted-foreground">시리즈</span>
-          {Object.entries(seriesInfo).map(([name, count]) => {
+          {Object.keys(seriesInfo).map((name) => {
+            const count = seriesCounts[name];
             const active = series === name;
+            const empty = count === 0 && !active;
             return (
               <Link
                 key={name}
@@ -79,7 +93,9 @@ export default async function Page({
                   "rounded-full px-[11px] py-[5px] text-sm transition-colors",
                   active
                     ? "bg-foreground text-card"
-                    : "text-muted-foreground hover:bg-primary/8 hover:text-foreground",
+                    : empty
+                      ? "text-muted-foreground/50 hover:bg-primary/8"
+                      : "text-muted-foreground hover:bg-primary/8 hover:text-foreground",
                 )}
               >
                 {name}
