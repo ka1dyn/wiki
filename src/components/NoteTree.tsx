@@ -60,16 +60,20 @@ export function useTreeState(tree: VaultNode[], initialOpen: string[] = []) {
   const expandAll = useCallback(() => setOpen(new Set(allFolders)), [allFolders]);
   const collapseAll = useCallback(() => setOpen(new Set()), []);
 
+  // 업데이터 함수는 나중에(렌더 시점에) 실행되므로, ref 읽기·쓰기는 업데이터 밖에서 한다.
+  // (안에서 하면 leave의 `saved.current = null`이 먼저 실행돼 복원할 상태가 사라진다)
+  const openRef = useRef(open);
+  openRef.current = open;
+
   const enterPublishedView = useCallback(() => {
-    setOpen((prev) => {
-      saved.current = prev;
-      return new Set(publishedFolders);
-    });
+    saved.current ??= openRef.current; // 이미 출판 보기면 처음 저장한 상태를 유지
+    setOpen(new Set(publishedFolders));
   }, [publishedFolders]);
 
   const leavePublishedView = useCallback(() => {
-    setOpen((prev) => saved.current ?? prev);
+    const restore = saved.current;
     saved.current = null;
+    if (restore) setOpen(restore);
   }, []);
 
   return {
