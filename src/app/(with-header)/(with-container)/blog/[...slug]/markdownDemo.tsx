@@ -118,7 +118,10 @@ export function rehypeDemo() {
 
         // ```src — pre/code를 유지하되 내용을 실제 파일로 교체 → prism이 하이라이트
         if (lang === "src") {
-          const { text, lang: codeLang } = loadSnippet(parseBody(getText(code)));
+          const body = parseBody(getText(code));
+          const { text, lang: codeLang } = loadSnippet(body);
+          // 코드 블록 상단 바에 실제 파일명을 보여주기 위해 남긴다 (CodeBlock.tsx)
+          if (body.file) node.properties = { ...node.properties, dataFile: body.file };
           code.properties = {
             className: codeLang ? [`language-${codeLang}`] : [],
           };

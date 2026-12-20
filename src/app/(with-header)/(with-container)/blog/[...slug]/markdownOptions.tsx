@@ -5,106 +5,47 @@ import remarkGfm from "remark-gfm";
 import { DemoEmbed } from "./DemoEmbed";
 import { DemoCard } from "./DemoCard";
 import { rehypeDemo } from "./markdownDemo";
+import type React from "react";
+import CodeBlock from "@/components/CodeBlock";
 
+// 페이지 제목이 h1이므로 마크다운 헤딩은 한 단계씩 내려 렌더링한다 (# → h2, ## → h3, ### → h4).
+// id는 rehype-slug가 붙인 값을 그대로 쓴다 (목차의 textToId와 같은 규칙).
 export const mdCustomStyle = {
-  h1: ({ ...props }) => {
-    const text = props.children?.toString() || "";
-    const id = text
-      .toLowerCase()
-      .replace(/\s+/g, "-")
-      .replace(/[^\w-]/g, "");
-    return (
-      <h1
-        id={id}
-        className="text-3xl mb-10 mt-12 first:mt-0 font-semibold
-        before:content-['📌'] 
-        before:mr-2 
-        before:not-italic
-        befor:text-3xl
-        "
-        {...props}
-      />
-    );
-  },
-  h2: ({ ...props }) => {
-    const text = props.children?.toString() || "";
-    const id = text
-      .toLowerCase()
-      .replace(/\s+/g, "-")
-      .replace(/[^\w-]/g, "");
-    return (
-      <h2
-        id={id}
-        className="text-2xl mb-10 mt-10 first:mt-0 pb-3 border-b-2 border-primary/20 font-semibold"
-        {...props}
-      />
-    );
-  },
-  h3: ({ ...props }) => {
-    const text = props.children?.toString() || "";
-    const id = text
-      .toLowerCase()
-      .replace(/\s+/g, "-")
-      .replace(/[^\w-]/g, "");
-    return <h3 id={id} className="text-xl mb-4 mt-10 font-bold" {...props} />;
-  },
-  p: ({ ...props }) => (
-    <p
-      className="text-lg mb-4 last:mb-0 leading-relaxed text-foreground/90"
+  h1: ({ ...props }) => (
+    <h2
+      className="text-[24px] sm:text-[26px] font-bold leading-snug mt-14 mb-5 first:mt-0 scroll-mt-24"
       {...props}
     />
   ),
+  h2: ({ ...props }) => (
+    <h3
+      className="text-xl font-bold leading-snug mt-10 mb-4 first:mt-0 scroll-mt-24"
+      {...props}
+    />
+  ),
+  h3: ({ ...props }) => (
+    <h4
+      className="font-serif text-lg font-bold leading-snug mt-8 mb-3 scroll-mt-24"
+      {...props}
+    />
+  ),
+  p: ({ ...props }) => (
+    <p className="mb-4 last:mb-0 leading-[1.8] text-foreground/90" {...props} />
+  ),
   ul: ({ ...props }) => (
     <ul
-      className="list-none space-y-2 mb-4 ml-6 [&>li]:pl-4 [&>li]:before:content-[''] [&>li]:before:absolute [&>li]:before:left-0 [&>li]:before:top-[0.6em] [&>li]:before:w-1.5 [&>li]:before:h-1.5 [&>li]:before:bg-primary/60 [&>li]:before:rounded-full"
+      className="list-none space-y-2 mb-4 ml-6 [&>li]:pl-4 [&>li]:before:content-[''] [&>li]:before:absolute [&>li]:before:left-0 [&>li]:before:top-[0.7em] [&>li]:before:w-1.5 [&>li]:before:h-1.5 [&>li]:before:bg-primary/60 [&>li]:before:rounded-full"
       {...props}
     />
   ),
   ol: ({ ...props }) => (
     <ol className="list-decimal space-y-2 mb-4 ml-6 [&>li]:pl-2" {...props} />
   ),
-  li: ({ ...props }) => <li className="text-lg relative" {...props} />,
-  // code: ({
-  //   className,
-  //   children,
-  //   ...props
-  // }: {
-  //   className: string;
-  //   children: any;
-  //   props: any;
-  // }) => {
-  //   const match = /language-(\w+)/.exec(className || "");
-  //   return match ? (
-  //     <code
-  //       className={`${className} block bg-slate-900 text-slate-100 rounded-lg p-4 mb-4 text-sm`}
-  //       {...props}
-  //     >
-  //       {children}
-  //     </code>
-  //   ) : (
-  //     <code
-  //       className="bg-accent/30 text-primary px-1.5 py-0.5 rounded text-sm"
-  //       {...props}
-  //     >
-  //       {children}
-  //     </code>
-  //   );
-  // },
-  // pre: ({ ...props }) => (
-  //   <pre
-  //     className="mb-4 rounded-lg whitespace-pre-wrap w-full overflow-x-auto"
-  //     style={{ boxShadow: "0 2px 8px rgba(0,0,0,0.1)" }}
-  //     {...props}
-  //   />
-  // ),
+  li: ({ ...props }) => <li className="relative leading-[1.75]" {...props} />,
+  pre: (props: React.HTMLAttributes<HTMLPreElement>) => <CodeBlock {...props} />,
   blockquote: ({ ...props }) => (
     <blockquote
-      className="border-l-4 border-primary/60 bg-accent/30 px-4 py-3 mb-8 italic 
-      [&_p]:before:content-['💡'] 
-      [&_p]:before:mr-2 
-      [&_p]:before:not-italic
-      [&_p]:text-base
-      "
+      className="my-6 border-l-2 border-primary/50 pl-4 py-0.5 text-muted-foreground [&_p]:text-muted-foreground"
       {...props}
     />
   ),

@@ -15,31 +15,29 @@ export default function SideTocItem({
 }: SideTocItemProps) {
   const textId = textToId(text);
 
-  const handleClick = (e: React.MouseEvent<HTMLDivElement>) => {
+  const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     const targetElement = document.getElementById(textId);
-
     if (!targetElement) return;
 
-    // Disable basic link operation
     e.preventDefault();
-
+    history.replaceState(null, "", `#${textId}`);
     // 헤딩으로 스크롤 (데모 로드로 목표가 밀려도 안정될 때까지 재조준)
     smoothScrollToHeading(targetElement);
   };
 
   return (
-    <div
-      className={cn(
-        "cursor-pointer",
-        highlight &&
-          "font-semibold text-foreground underline underline-offset-2",
-        depth === 1 && "",
-        depth === 2 && "ml-4 ",
-        depth === 3 && "ml-8 ",
-      )}
-      onClick={handleClick}
-    >
-      {text}
-    </div>
+    <li className={cn(depth === 2 && "ml-3")}>
+      <a
+        href={`#${textId}`}
+        onClick={handleClick}
+        aria-current={highlight ? "location" : undefined}
+        className={cn(
+          "block leading-snug transition-colors hover:text-foreground",
+          highlight && "font-semibold text-foreground",
+        )}
+      >
+        {text}
+      </a>
+    </li>
   );
 }

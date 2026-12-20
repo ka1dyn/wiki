@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import SideTocItem from "./SideTocItem";
 import { cn, getHeadingScrollTop, textToId } from "@/lib/utils";
 
@@ -15,7 +15,7 @@ interface SideToc {
 export default function SideToc({ tocData }: SideToc) {
   const [scrollIdx, setScrollIdx] = useState<number>(0);
   const [fits, setFits] = useState<boolean>(true);
-  const rootRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLElement>(null);
   const prevScrollIdx = useRef<number>(0);
   const filteredTocData = useMemo(() => {
     return tocData.filter((el) => el.depth !== 3);
@@ -105,28 +105,49 @@ export default function SideToc({ tocData }: SideToc) {
     };
   }, []);
 
+  // 현재 위치 표시: 활성 항목으로 미끄러지는 막대 (M1). 리렌더 없이 DOM 스타일만 갱신한다.
+  const listRef = useRef<HTMLOListElement>(null);
+  const markerRef = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const marker = markerRef.current;
+    if (!marker) return;
+    // children[0]은 막대 자신이므로 항목은 scrollIdx번째
+    const item = listRef.current?.children[scrollIdx] as HTMLElement | undefined;
+    if (scrollIdx === 0 || !item) {
+      marker.style.opacity = "0";
+      return;
+    }
+    marker.style.opacity = "1";
+    marker.style.transform = `translateY(${item.offsetTop}px)`;
+    marker.style.height = `${item.offsetHeight}px`;
+  }, [scrollIdx, filteredTocData]);
+
   return (
-    <div
+    <nav
       ref={rootRef}
+      aria-label="이 글의 목차"
       className={cn(
-        "sticky top-40 left-0 flex flex-col gap-1.5 text-sm text-muted-foreground pl-3 font-pretendard border-l-2 border-accent/30",
-        "transition-all duration-400 ease-out opacity-100 pointer-events-auto",
+        "sticky top-40 left-0 text-sm text-muted-foreground font-sans",
+        "transition-opacity duration-300 ease-out opacity-100",
         scrollIdx === 0 && "opacity-0 pointer-events-none",
-        !fits && "opacity-0 pointer-events-none",
+        !fits && "opacity-0 pointer-events-none invisible",
       )}
     >
-      {filteredTocData.map((toc, idx) => {
-        const { orderTxt, depth, text } = toc;
-        if (depth === 3) return;
-        return (
+      <ol ref={listRef} className="relative flex flex-col gap-1.5 pl-3 border-l-2 border-accent/40">
+        <span
+          ref={markerRef}
+          aria-hidden
+          className="absolute -left-0.5 top-0 h-0 w-0.5 rounded-full bg-primary opacity-0 transition-[transform,height,opacity] duration-300 ease-expo"
+        />
+        {filteredTocData.map((toc, idx) => (
           <SideTocItem
-            depth={depth}
-            text={text}
-            key={orderTxt}
+            depth={toc.depth}
+            text={toc.text}
+            key={`${toc.orderTxt}-${idx}`}
             highlight={scrollIdx - 1 === idx}
           />
-        );
-      })}
-    </div>
+        ))}
+      </ol>
+    </nav>
   );
 }
