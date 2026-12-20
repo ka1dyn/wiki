@@ -159,7 +159,8 @@ test.describe("published list", () => {
     test.skip(c.recommended.length === 0, "No recommended posts");
 
     await page.goto("/blog/published");
-    await page.getByRole("combobox", { name: /카테고리/ }).selectOption("추천");
+    await page.getByRole("button", { name: /카테고리/ }).click();
+    await page.getByRole("option", { name: "추천" }).click();
 
     await expect.poll(() => new URL(page.url()).searchParams.get("category")).toBe("추천");
     await expect
@@ -191,6 +192,10 @@ test.describe("post detail", () => {
 
     const heading = page.locator("h1, h2, h3").filter({ hasText: target }).last();
     await expect(heading).not.toBeInViewport();
+
+    // Long TOCs are folded; expand them first, like a user would
+    const expand = page.getByRole("button", { name: /목차 전체 보기/ });
+    if (await expand.count()) await expand.click();
 
     // TOC entry = an element with the same text that is not the heading itself
     await page
