@@ -137,7 +137,13 @@ let cancelHeadingScroll: (() => void) | null = null;
 export const smoothScrollToHeading = (el: Element): void => {
   cancelHeadingScroll?.();
 
-  let target = getHeadingScrollTop(el);
+  // 글 끝의 짧은 섹션은 페이지 바닥 때문에 착지 지점까지 못 올라온다. 도달 가능한 위치로 자른다.
+  const reachable = () =>
+    Math.min(
+      getHeadingScrollTop(el),
+      document.documentElement.scrollHeight - window.innerHeight,
+    );
+  let target = reachable();
   const go = () => window.scrollTo({ top: target, behavior: "smooth" });
 
   go(); // 즉시 출발
@@ -146,7 +152,7 @@ export const smoothScrollToHeading = (el: Element): void => {
   // 스크롤 도중 위쪽 이미지·데모가 로드되면 목표가 밀린다.
   // 목표가 실제로 바뀌었을 때만 다시 조준한다 (매번 재시작하면 스크롤이 끊긴다).
   const ro = new ResizeObserver(() => {
-    const next = getHeadingScrollTop(el);
+    const next = reachable();
     if (Math.abs(next - target) < 2) return;
     target = next;
     go();
@@ -154,7 +160,7 @@ export const smoothScrollToHeading = (el: Element): void => {
 
   // 스크롤이 멈췄을 때 도착했으면 종료, 아니면 한 번 더 조준
   const onEnd = () => {
-    target = getHeadingScrollTop(el);
+    target = reachable();
     if (Math.abs(window.scrollY - target) < 2) stop();
     else go();
   };

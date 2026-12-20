@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { SeriesNav } from "@/lib/posts";
-import { cn, seriesAnchor, smoothScrollToHeading } from "@/lib/utils";
+import { cn, seriesAnchor } from "@/lib/utils";
 
 /**
  * 글 끝 시리즈 박스. 시리즈가 여러 개면 탭으로 전환하고,
@@ -18,39 +18,14 @@ export default function SeriesTabs({ series }: { series: SeriesNav[] }) {
   const multi = series.length > 1;
   const current = series[active];
 
-  // 메타 줄 링크(#series-<이름>): 해당 탭을 고르고 목차와 같은 방식으로 스크롤한다.
-  // (기본 앵커 이동은 위쪽 이미지가 늦게 로드되면 목표에 못 미친다)
+  // 공유된 링크(#series-<이름>)로 들어온 경우: 하이드레이션 후 첫 프레임에 탭을 맞춘다
   useEffect(() => {
-    const indexOfHash = (hash: string) =>
-      series.findIndex(
-        (s) => seriesAnchor(s.name) === hash || `series-${s.name}` === hash,
-      );
-
-    // 공유된 링크(#series-<이름>)로 들어온 경우: 하이드레이션 후 첫 프레임에 탭을 맞춘다
     const raf = requestAnimationFrame(() => {
-      const initial = indexOfHash(
-        decodeURIComponent(window.location.hash.slice(1)),
-      );
-      if (initial >= 0) setActive(initial);
+      const hash = decodeURIComponent(window.location.hash.slice(1));
+      const i = series.findIndex((s) => `series-${s.name}` === hash);
+      if (i >= 0) setActive(i);
     });
-
-    const onClick = (e: MouseEvent) => {
-      const a = (e.target as Element).closest?.('a[href^="#series-"]');
-      if (!a) return;
-      const hash = a.getAttribute("href")!.slice(1);
-      const i = indexOfHash(hash);
-      const target = document.getElementById(hash);
-      if (i < 0 || !target) return;
-      e.preventDefault();
-      setActive(i);
-      history.replaceState(null, "", `#${hash}`);
-      smoothScrollToHeading(target);
-    };
-    document.addEventListener("click", onClick);
-    return () => {
-      cancelAnimationFrame(raf);
-      document.removeEventListener("click", onClick);
-    };
+    return () => cancelAnimationFrame(raf);
   }, [series]);
 
   // 선택 표시 막대가 활성 탭으로 미끄러진다 (리렌더 없이 스타일만 갱신)

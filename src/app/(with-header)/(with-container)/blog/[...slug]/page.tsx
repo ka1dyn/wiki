@@ -2,13 +2,15 @@ import type { Metadata } from "next";
 import { MDXRemote } from "next-mdx-remote-client/rsc";
 import BreadCrumbUpdater from "@/components/BreadCrumbUpdater";
 import { mdCustomOption, mdCustomStyle } from "./markdownOptions";
-import { dateFormat, getTocData, replaceSrc, seriesAnchor } from "@/lib/utils";
+import { dateFormat, getTocData, replaceSrc } from "@/lib/utils";
+import Link from "next/link";
 import Category from "@/components/Category";
 import PageToc from "@/components/PageToc";
 import PostBreadcrumb from "@/components/PostBreadcrumb";
 import PostEndNav from "@/components/PostEndNav";
 import React from "react";
 import SideToc from "@/components/SideToc";
+import { imageDims } from "@/lib/imageDims";
 import {
   folderSegments,
   getDailyPosts,
@@ -92,8 +94,19 @@ export default async function Page({
     img: (props: React.ImgHTMLAttributes<HTMLImageElement>) => {
       const { src, alt } = props;
       const publicSrc = replaceSrc(String(src ?? ""));
+      const dims = imageDims(publicSrc);
 
-      return <img src={publicSrc} alt={alt ?? ""} loading="lazy" />;
+      return (
+        <img
+          src={publicSrc}
+          alt={alt ?? ""}
+          width={dims?.width}
+          height={dims?.height}
+          loading="lazy"
+          decoding="async"
+          className="h-auto max-w-full"
+        />
+      );
     },
     ...mdCustomStyle,
   };
@@ -120,12 +133,12 @@ export default async function Page({
             {series.map((sr) => (
               <span key={sr.name} className="inline-flex items-center gap-4">
                 <span className="size-[3px] rounded-full bg-accent" aria-hidden />
-                <a
-                  href={`#${seriesAnchor(sr.name)}`}
+                <Link
+                  href={`/blog/published?series=${encodeURIComponent(sr.name)}`}
                   className="underline underline-offset-[3px] hover:text-foreground"
                 >
-                  {sr.name} 시리즈 {sr.items.length}편 중 {sr.index + 1}
-                </a>
+                  {sr.name} 시리즈
+                </Link>
               </span>
             ))}
           </div>
