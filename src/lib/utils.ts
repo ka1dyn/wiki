@@ -12,6 +12,9 @@ export const ancestorsOf = (slug: string, includeSelf = false) => {
   return Array.from({ length: upto }, (_, i) => "/" + parts.slice(0, i + 1).join("/"));
 };
 
+/** 글 상단 메타 줄의 시리즈 링크가 가리키는 앵커 (#series-<이름>) */
+export const seriesAnchor = (name: string) => `series-${encodeURIComponent(name)}`;
+
 export function dateFormat(date: Date) {
   return date.toLocaleDateString("ko-KR", {
     year: "numeric",

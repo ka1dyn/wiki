@@ -157,22 +157,33 @@ export function getVaultStats() {
 }
 
 /** 글 끝 내비게이션: 첫 번째 시리즈의 글 목록(오래된 순)과 이전/다음 글 */
-export function getSeriesNav(slug: string) {
-  const name = posts[slug]?.front.series?.[0];
-  if (!name || !posts[slug].front.isPublish) return null;
+export interface SeriesNav {
+  name: string;
+  items: { slug: string; title: string }[];
+  index: number;
+  prev?: { slug: string; title: string };
+  next?: { slug: string; title: string };
+}
 
-  const items = publishedSlugs
-    .filter((s) => posts[s].front.series.includes(name))
-    .sort((a, b) => -compareDate(a, b));
-  const index = items.indexOf(slug);
+/** 출판된 글이 속한 모든 시리즈 (frontmatter 순서). 1편짜리 시리즈도 포함한다. */
+export function getSeriesNavs(slug: string): SeriesNav[] {
+  const post = posts[slug];
+  if (!post?.front.isPublish) return [];
 
-  return {
-    name,
-    items: items.map((s) => ({ slug: s, title: posts[s].front.title })),
-    index,
-    prev: index > 0 ? items[index - 1] : undefined,
-    next: index < items.length - 1 ? items[index + 1] : undefined,
-  };
+  return (post.front.series ?? []).map((name) => {
+    const items = publishedSlugs
+      .filter((s) => posts[s].front.series.includes(name))
+      .sort((a, b) => -compareDate(a, b)) // 오래된 순
+      .map((s) => ({ slug: s, title: posts[s].front.title }));
+    const index = items.findIndex((i) => i.slug === slug);
+    return {
+      name,
+      items,
+      index,
+      prev: index > 0 ? items[index - 1] : undefined,
+      next: index < items.length - 1 ? items[index + 1] : undefined,
+    };
+  });
 }
 
 /** 시리즈가 없는 글: 같은 폴더의 다른 메모 */

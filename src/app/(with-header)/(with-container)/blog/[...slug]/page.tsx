@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { MDXRemote } from "next-mdx-remote-client/rsc";
 import BreadCrumbUpdater from "@/components/BreadCrumbUpdater";
 import { mdCustomOption, mdCustomStyle } from "./markdownOptions";
-import { dateFormat, getTocData, replaceSrc } from "@/lib/utils";
+import { dateFormat, getTocData, replaceSrc, seriesAnchor } from "@/lib/utils";
 import Category from "@/components/Category";
 import PageToc from "@/components/PageToc";
 import PostBreadcrumb from "@/components/PostBreadcrumb";
@@ -13,7 +13,7 @@ import {
   folderSegments,
   getDailyPosts,
   getPosts,
-  getSeriesNav,
+  getSeriesNavs,
   readMinutes,
 } from "@/lib/posts";
 
@@ -86,7 +86,7 @@ export default async function Page({
 
   const tocData = getTocData(content);
   const minutes = readMinutes(content);
-  const series = isDaily ? null : getSeriesNav(path);
+  const series = isDaily ? [] : getSeriesNavs(path);
 
   const mdxComponents = {
     img: (props: React.ImgHTMLAttributes<HTMLImageElement>) => {
@@ -117,17 +117,17 @@ export default async function Page({
             <span>{dateFormat(new Date(date))}</span>
             <span className="size-[3px] rounded-full bg-accent" aria-hidden />
             <span className="tabular-nums">{minutes}분</span>
-            {series && (
-              <span className="inline-flex items-center gap-4">
+            {series.map((sr) => (
+              <span key={sr.name} className="inline-flex items-center gap-4">
                 <span className="size-[3px] rounded-full bg-accent" aria-hidden />
                 <a
-                  href="#series-nav"
+                  href={`#${seriesAnchor(sr.name)}`}
                   className="underline underline-offset-[3px] hover:text-foreground"
                 >
-                  {series.name} 시리즈 {series.items.length}편 중 {series.index + 1}
+                  {sr.name} 시리즈 {sr.items.length}편 중 {sr.index + 1}
                 </a>
               </span>
-            )}
+            ))}
           </div>
 
           <PageToc items={tocData} />
