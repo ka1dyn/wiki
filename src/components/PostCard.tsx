@@ -1,94 +1,58 @@
-import { cn, dateFormat } from "@/lib/utils";
-import { Clock, FolderOpen, Star } from "lucide-react";
+import { dateFormat } from "@/lib/utils";
+import { Folder } from "lucide-react";
 import Link from "next/link";
-import readingTime from "reading-time";
 import Category from "./Category";
-import { forwardRef } from "react";
 
 interface PostCardProps {
   slug: string;
-  thumbnail: string;
   title: string;
-  date: Date;
-  category: string;
-  lock: boolean;
   description: string;
-  content: string;
+  category: string;
+  date: string;
+  minutes: number;
   recommended: boolean;
+  folders: string[];
 }
 
-const PostCard = forwardRef<HTMLAnchorElement, PostCardProps>(
-  (
-    {
-      slug,
-      thumbnail,
-      title,
-      date,
-      category,
-      lock,
-      description,
-      content,
-      recommended,
-    },
-    ref,
-  ) => {
-    const formattedDate = dateFormat(date);
-
-    const readTime = readingTime(content);
-    const readMinute = Math.ceil(readTime.minutes);
-
-    return (
-      <Link
-        ref={ref}
-        href={`/blog${slug}`}
-        className={cn(
-          "relative h-[430px] w-full max-w-[420px] flex flex-col rounded-sm overflow-hidden border border-sidebar-border/50",
-          "transition-all ease-out group shadow-lg hover:shadow-xl opacity-0 -translate-y-5",
-          "data-[visible='true']:opacity-100 data-[visible='true']:translate-y-0 data-[visible='true']:hover:-translate-y-2",
-        )}
-        data-visible="false"
-      >
-        {/* <span className="absolute top-3 left-4 z-10 flex items-center gap-1 bg-primary text-primary-foreground text-xs font-semibold px-3 py-1 rounded-full shadow"> */}
-        {recommended && (
-          <Star className="absolute top-4 left-3.5 text-transparent size-5.5 fill-yellow-300" />
-        )}
-        {/* </span> */}
-        <div className="h-47 shrink-0 flex items-center overflow-hidden">
-          <img className="w-full min-h-full" src={thumbnail} />
+/**
+ * 추천 글 카드. 썸네일 없이 제목이 이끌고, 하단의 볼트 경로가 이 사이트의 표식이 된다.
+ * 호버 때 카드(링크) 자체는 고정하고 안쪽 면만 움직인다 — 가장자리에서 깜빡이지 않게.
+ */
+export default function PostCard({
+  slug,
+  title,
+  description,
+  category,
+  date,
+  minutes,
+  recommended,
+  folders,
+}: PostCardProps) {
+  return (
+    <Link href={`/blog${slug}`} className="group block h-full rounded-[10px]">
+      <article className="h-full flex flex-col gap-3 rounded-[10px] border border-border bg-card px-6 pt-6 pb-5 sm:px-7 sm:pt-[26px] transition-[transform,border-color] duration-300 ease-expo group-hover:-translate-y-0.5 group-hover:border-border-strong">
+        <div className="flex items-center gap-2.5">
+          <Category name={category} />
+          {recommended && (
+            <span className="text-[12.5px] font-semibold text-primary-text">추천</span>
+          )}
         </div>
-        <div className="flex-1 px-5 py-4 bg-card w-full">
-          <div className="relative h-full flex flex-col">
-            <div className="flex flex-col mb-3">
-              <h2 className="font-semibold text-[1.25rem] group-hover:text-primary">
-                {title}
-              </h2>
-              {/* <div className="text-sm flex gap-1 items-center pl-0.5">
-                <FolderOpen className="w-3 h-3 text-primary" />
-                <span className="text-muted-foreground/70 text-xs">
-                  {slug.replace("/blog", "")}
-                </span>
-              </div> */}
-            </div>
-            <p className="text-xs text-muted-foreground break-all">
-              {description.slice(0, 90)}
-            </p>
-            <div className="absolute bottom-10 right-0">
-              <Category name={category} className="mb-2" disabled />
-            </div>
-
-            <div className="absolute bottom-0 w-full text-xs text-foreground flex justify-between">
-              <div className="absolute -top-4 left-0 w-16 h-px bg-primary/30"></div>
-              <span>{formattedDate}</span>
-              <div className="flex items-center gap-1">
-                <Clock className="w-3 h-3 text-muted-foreground" />
-                <span className="-translate-y-px">{readMinute}분</span>
-              </div>
-            </div>
-          </div>
+        <h3 className="text-[22px] sm:text-2xl font-bold leading-snug tracking-[-0.015em] transition-colors group-hover:text-primary-text">
+          {title}
+        </h3>
+        <p className="text-[15px] leading-relaxed text-muted-foreground line-clamp-2">
+          {description}
+        </p>
+        <div className="mt-auto pt-3.5 border-t border-border flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[13px] text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5 min-w-0">
+            <Folder className="size-3.5 shrink-0" aria-hidden />
+            <span className="truncate">{folders.join(" / ")}</span>
+          </span>
+          <span className="tabular-nums">
+            {dateFormat(new Date(date))} · {minutes}분
+          </span>
         </div>
-      </Link>
-    );
-  },
-);
-
-export default PostCard;
+      </article>
+    </Link>
+  );
+}

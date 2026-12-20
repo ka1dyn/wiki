@@ -1,53 +1,66 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { BookOpen, Code2, Layers, Terminal } from "lucide-react";
+import { useEffect, useRef } from "react";
 
+/**
+ * 히어로 글로우. 포인터를 그대로 따라가고(보간 없음), 볼트 패널·링크·버튼 위에서는 꺼진다.
+ * 위치는 React state 대신 CSS 변수로 쓰고, 한 프레임에 한 번만 갱신한다.
+ * 패널 근처에서는 패널 테두리에도 빛이 맺힌다 (.hero-vault::before, globals.css).
+ */
 export default function HeroBackground() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  const glowRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      if (!containerRef.current) return;
-      const rect = containerRef.current.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      setMousePos({ x, y });
+    const glow = glowRef.current;
+    const hero = glow?.parentElement;
+    if (!glow || !hero) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!window.matchMedia("(pointer: fine)").matches) return;
+
+    const vault = hero.querySelector<HTMLElement>("[data-vault]");
+    let x = 0,
+      y = 0,
+      vx = 0,
+      vy = 0,
+      raf = 0;
+
+    const write = () => {
+      raf = 0;
+      hero.style.setProperty("--glow-x", `${x}px`);
+      hero.style.setProperty("--glow-y", `${y}px`);
+      vault?.style.setProperty("--light-x", `${vx}px`);
+      vault?.style.setProperty("--light-y", `${vy}px`);
     };
 
-    const container = containerRef.current;
-    if (container) {
-      container.addEventListener("mousemove", handleMouseMove);
-    }
-
-    return () => {
-      if (container) {
-        container.removeEventListener("mousemove", handleMouseMove);
+    const move = (e: PointerEvent) => {
+      const r = hero.getBoundingClientRect();
+      x = e.clientX - r.left;
+      y = e.clientY - r.top;
+      if (vault) {
+        const v = vault.getBoundingClientRect();
+        vx = e.clientX - v.left;
+        vy = e.clientY - v.top;
       }
+      const overControl = (e.target as Element).closest("[data-vault], a, button");
+      hero.toggleAttribute("data-lit", !overControl);
+      if (!raf) raf = requestAnimationFrame(write);
+    };
+    const enter = (e: PointerEvent) => {
+      move(e);
+      write();
+    };
+    const leave = () => hero.removeAttribute("data-lit");
+
+    hero.addEventListener("pointerenter", enter);
+    hero.addEventListener("pointermove", move);
+    hero.addEventListener("pointerleave", leave);
+    return () => {
+      hero.removeEventListener("pointerenter", enter);
+      hero.removeEventListener("pointermove", move);
+      hero.removeEventListener("pointerleave", leave);
+      if (raf) cancelAnimationFrame(raf);
     };
   }, []);
 
-  return (
-    <div
-      ref={containerRef}
-      className="absolute inset-0 overflow-hidden group z-20"
-      aria-hidden="true"
-    >
-      {/* 1. 마우스 추적 Glow 효과 */}
-      <div
-        className="absolute transition-opacity opacity-0 duration-500 ease-in-out bg-primary/10 blur-[80px] rounded-full group-hover:opacity-100 "
-        style={{
-          width: "200px",
-          height: "200px",
-          left: `${mousePos.x - 100}px`,
-          top: `${mousePos.y - 100}px`,
-          pointerEvents: "none",
-        }}
-      />
-
-      {/* 3. 배경 격자 또는 미세한 패턴 (선택 사항) */}
-      {/* <div className="absolute inset-0 bg-[radial-gradient(#88888833_1px,transparent_1px)] bg-size-[40px_40px] opacity-[0.15]" /> */}
-    </div>
-  );
+  return <div ref={glowRef} aria-hidden className="hero-glow" />;
 }
