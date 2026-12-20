@@ -1,196 +1,281 @@
 "use client";
 
-import blogPosts from "@/generated/posts.json";
-import { TreeItem } from "./TreeItem";
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import { BookMarked, BookOpen } from "lucide-react";
-import Line from "./Line";
-import NavFilter from "./NavFilter";
+import React, { useEffect, useRef } from "react";
 import Link from "next/link";
-import { cn, generateTree } from "@/lib/utils";
-import { useNavTriggerStore } from "@/stores";
+import { usePathname } from "next/navigation";
+import { ChevronsDownUp, ChevronsUpDown, X } from "lucide-react";
 import { useShallow } from "zustand/shallow";
-import { getPublishedPosts } from "@/lib/posts";
+import { ancestorsOf, cn } from "@/lib/utils";
+import { useNavTriggerStore } from "@/stores";
 import { useMediaQuery } from "@/lib/hooks";
 import { BreakPointQuery } from "@/enums";
+import NoteTree, { useTreeState } from "./NoteTree";
 
-export default function NavClient() {
-  const { published: blogPublished } = getPublishedPosts();
-  const publishedCount = Object.keys(blogPublished).length;
+interface NavClientProps {
+  tree: VaultNode[];
+  total: number;
+  published: number;
+}
 
-  const { isPublish, open, navClose } = useNavTriggerStore(
+const slugFromPath = (pathname: string) => {
+  const decoded = decodeURIComponent(pathname);
+  return decoded.startsWith("/blog/") ? decoded.slice("/blog".length) : "";
+};
+
+export default function NavClient({ tree, total, published }: NavClientProps) {
+  const pathname = usePathname();
+  const currentSlug = slugFromPath(pathname);
+
+  const {
+    isPublish,
+    open,
+    navClose,
+    changePublish,
+    expand,
+    collapse,
+    reveal,
+  } = useNavTriggerStore(
     useShallow((state) => ({
       isPublish: state.isPublish,
       open: state.open,
       navClose: state.navClose,
+      changePublish: state.changePublish,
+      expand: state.expand,
+      collapse: state.collapse,
+      reveal: state.reveal,
     })),
   );
 
-  const [isVisible, setIsVisible] = useState(open);
-
-  useEffect(() => {
-    if (open) {
-      const timer = setTimeout(() => setIsVisible(true), 70);
-      return () => clearTimeout(timer);
-    } else {
-      setIsVisible(false);
-    }
-  }, [open]);
-
   const xl2 = useMediaQuery(BreakPointQuery.XL2, () => navClose());
 
-  // Overflow detector
-  const [overflow, setOverflow] = useState<boolean>(false);
+  const treeState = useTreeState(tree, ancestorsOf(currentSlug));
+  const { openPaths, expandAll, collapseAll } = treeState;
 
-  const target = useRef<HTMLDivElement>(null!);
+  // 현재 글이 있는 폴더는 항상 펼친다
+  useEffect(() => {
+    if (currentSlug) openPaths(ancestorsOf(currentSlug));
+  }, [currentSlug, openPaths]);
 
-  const linkClick = () => {
-    if (xl2) {
-      return;
+  // 펼치기·접기 (스토어 트리거)
+  const lastExpand = useRef(expand);
+  const lastCollapse = useRef(collapse);
+  useEffect(() => {
+    if (expand !== lastExpand.current) {
+      lastExpand.current = expand;
+      expandAll();
     }
+  }, [expand, expandAll]);
+  useEffect(() => {
+    if (collapse !== lastCollapse.current) {
+      lastCollapse.current = collapse;
+      collapseAll();
+    }
+  }, [collapse, collapseAll]);
 
-    navClose();
+  // 브레드크럼에서 폴더 열기 요청
+  const treeRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!reveal) return;
+    openPaths(ancestorsOf(reveal.path, true));
+    const id = window.setTimeout(() => {
+      const el = treeRef.current?.querySelector<HTMLElement>(
+        `[data-folder-path="${CSS.escape(reveal.path)}"]`,
+      );
+      el?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      el?.focus({ preventScroll: true });
+    }, 360);
+    return () => window.clearTimeout(id);
+  }, [reveal, openPaths]);
+
+  // 전체 ↔ 출판
+  const setPublishedView = (next: boolean) => {
+    if (next === isPublish) return;
+    changePublish(next);
+    if (next) treeState.enterPublishedView();
+    else treeState.leavePublishedView();
   };
 
+  // 열 때 드로어로 포커스, 닫을 때 노트 버튼으로 되돌린다. Esc로 닫기.
+  const panelRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const el = target.current;
-    if (!el) return;
-
-    const checkOverFlow = () => {
-      const hasOverflow = el.scrollHeight > el.clientHeight;
-
-      setOverflow(hasOverflow);
+    if (!open) {
+      if (panelRef.current?.contains(document.activeElement)) {
+        document.getElementById("notes-trigger")?.focus();
+      }
+      return;
+    }
+    const focusTimer = window.setTimeout(() => {
+      if (!reveal) panelRef.current?.querySelector<HTMLElement>("[data-autofocus]")?.focus();
+    }, 50);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") navClose();
     };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      window.clearTimeout(focusTimer);
+      document.removeEventListener("keydown", onKey);
+    };
+    // reveal은 포커스 대상만 바꾸므로 의존성에서 제외
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, navClose]);
 
-    checkOverFlow();
-
-    const observer = new ResizeObserver(() => checkOverFlow());
-    observer.observe(el);
-  }, [target.current]);
-
-  const totalTree = useMemo(() => generateTree(blogPosts), [blogPosts]);
-  const publishTree = useMemo(
-    () => generateTree(blogPublished),
-    [blogPublished],
-  );
-
-  const renderTree = useMemo(() => {
-    const currentTree = isPublish ? publishTree : totalTree;
-    const keyPrefix = isPublish ? "publish" : "total";
-
-    return Object.values(currentTree.children).map((subNodes) => (
-      <TreeItem
-        tree={subNodes}
-        depth={1}
-        isOpen={true}
-        key={`${keyPrefix}-${subNodes.name}`}
-      />
-    ));
-  }, [isPublish, publishTree, totalTree]);
+  const linkClick = () => {
+    if (!xl2) navClose();
+  };
 
   return (
     <aside
+      id="note-drawer"
+      aria-label="노트"
+      inert={!open}
       className={cn(
-        "fixed 2xl:sticky top-0 left-0 flex flex-col justify-between h-screen shrink-0 z-80 w-0 bg-card overflow-hidden overscroll-none",
-        "transition-all duration-200 ease-out",
-        open
-          ? "opacity-100 w-80 border-r border-sidebar-border"
-          : "opacity-0 w-0 border-0",
+        "fixed 2xl:sticky top-0 left-0 z-80 h-dvh shrink-0 overflow-hidden",
+        "w-80 transition-[width] duration-300 ease-expo",
+        open ? "2xl:w-80" : "pointer-events-none 2xl:w-0",
       )}
-      style={{
-        backgroundImage:
-          "repeating-linear-gradient(0deg, transparent, transparent 20px, rgba(139, 115, 85, 0.02) 20px, rgba(139, 115, 85, 0.02) 21px)",
-      }}
     >
       <div
+        ref={panelRef}
         className={cn(
-          "flex flex-col h-full w-80 transition-opacity duration-200",
-          isVisible ? "opacity-100" : "opacity-0",
+          "h-full w-80 flex flex-col bg-card border-r border-border",
+          "transition-transform ease-expo",
+          open ? "translate-x-0 duration-300" : "-translate-x-full duration-200",
         )}
       >
-        <div className="relative flex-1 flex flex-col min-h-0 gap-2 z-5">
-          <div
-            className="w-full pb-1 px-4 pt-6"
-            style={{
-              boxShadow: overflow ? "var(--paper-shadow-down" : "",
-            }}
-          >
-            <section className="flex items-center gap-3 mb-4 ml-1">
-              <BookMarked className="text-primary" />
-              <h2 className="text-lg font-semibold">서재</h2>
-            </section>
-
-            <Line isDefault={false} name="집필 공간" />
-
-            <section className="w-full flex justify-center gap-2 text-sm mt-5">
-              <Link href="/" className="w-20 text-center" onClick={linkClick}>
-                홈
-              </Link>
-              <Link
-                href="/blog/daily"
-                className="w-20 text-center"
-                onClick={linkClick}
-              >
-                일상
-              </Link>
-
-              {/* Disable now */}
-              <Link
-                href="/blog/series"
-                className="w-20 text-center text-muted-foreground"
-                style={{
-                  pointerEvents: "none",
-                }}
-                onClick={linkClick}
-                aria-disabled={true}
-              >
-                방명록
-              </Link>
-            </section>
-
-            <Line isDefault={false} name="책장" />
-
-            <Link
-              href="/blog/published"
-              onClick={linkClick}
-              className={cn(
-                "relative group/publish w-full rounded-r-lg flex items-center mb-6 bg-linear-to-r from-primary hover:opacity-95 to-primary/90 border-secondary-foreground/60 hover:border-accent-foreground overflow-hidden",
-                "px-3 py-3 border-l-6 transition-all duration-200 inset-shadow-2xs shadow-md",
-              )}
-            >
-              <div className="absolute inset-0 bg-linear-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover/publish:translate-x-full transition-transform duration-700"></div>
-              <div className="flex items-center gap-3 text-md text-primary-foreground">
-                <BookOpen className="w-5 h-5" />
-                <div className="flex gap-2 items-center">
-                  <span className="font-semibold">출판글 목록</span>
-                  <span className="font-medium text-xs">
-                    {publishedCount}편
-                  </span>
-                </div>
-              </div>
-            </Link>
-
-            <NavFilter />
+        <div className="px-4 pt-5 pb-3 flex flex-col gap-4">
+          <div className="flex items-center justify-between">
+            <h2 className="pl-1 text-lg font-bold">노트</h2>
+            <div className="flex items-center gap-0.5 text-muted-foreground">
+              <IconButton label="모두 펼치기" onClick={() => expandAll()}>
+                <ChevronsUpDown className="size-4" aria-hidden />
+              </IconButton>
+              <IconButton label="모두 접기" onClick={() => collapseAll()}>
+                <ChevronsDownUp className="size-4" aria-hidden />
+              </IconButton>
+              <IconButton label="노트 닫기" onClick={() => navClose()}>
+                <X className="size-4" aria-hidden />
+              </IconButton>
+            </div>
           </div>
 
-          <section
-            ref={target}
-            className="px-4 z-5 min-h-0 overflow-y-auto scrollbar-hide"
+          {/* 모바일: 헤더 메뉴가 숨겨지므로 여기서 이동 */}
+          <nav aria-label="주요 메뉴" className="sm:hidden flex gap-1 text-sm">
+            {[
+              ["/", "홈"],
+              ["/blog/published", "글"],
+              ["/blog/daily", "일상"],
+            ].map(([href, label]) => (
+              <Link
+                key={href}
+                href={href}
+                onClick={linkClick}
+                aria-current={pathname === href ? "page" : undefined}
+                className={cn(
+                  "px-3 py-1.5 rounded-md",
+                  pathname === href
+                    ? "bg-background font-semibold text-foreground"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
+
+          <div
+            role="group"
+            aria-label="트리 보기"
+            className="relative grid grid-cols-2 p-[3px] rounded-lg bg-background border border-border"
           >
-            {renderTree}
-          </section>
+            <span
+              aria-hidden
+              className={cn(
+                "absolute top-[3px] bottom-[3px] left-[3px] w-[calc(50%-3px)] rounded-md bg-card shadow-[0_1px_2px_rgba(61,53,41,0.12)]",
+                "transition-transform duration-300 ease-expo",
+                isPublish && "translate-x-full",
+              )}
+            />
+            <SegButton
+              pressed={!isPublish}
+              onClick={() => setPublishedView(false)}
+              autoFocus
+            >
+              전체 <span className="text-xs tabular-nums">{total}</span>
+            </SegButton>
+            <SegButton pressed={isPublish} onClick={() => setPublishedView(true)}>
+              출판 <span className="text-xs tabular-nums">{published}</span>
+            </SegButton>
+          </div>
         </div>
 
         <div
-          className="w-full h-30 text-center text-xs text-muted-foreground z-20"
-          style={{
-            boxShadow: overflow ? "var(--paper-shadow-up)" : "",
-          }}
+          ref={treeRef}
+          className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-2 pb-4"
         >
-          <Line />
-          "지식은 나누면 배가 된다"
+          <NoteTree
+            nodes={tree}
+            open={treeState.open}
+            onToggle={treeState.toggle}
+            publishedOnly={isPublish}
+            currentSlug={currentSlug}
+            onNoteClick={linkClick}
+          />
+        </div>
+
+        <div className="border-t border-border px-5 py-3 flex items-center gap-2 text-xs text-muted-foreground">
+          <span className="size-1.5 rounded-full bg-primary" aria-hidden />
+          출판된 글
         </div>
       </div>
     </aside>
+  );
+}
+
+function IconButton({
+  label,
+  onClick,
+  children,
+}: {
+  label: string;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+      className="size-8 grid place-items-center rounded-md transition-colors hover:bg-background hover:text-foreground"
+    >
+      {children}
+    </button>
+  );
+}
+
+function SegButton({
+  pressed,
+  onClick,
+  autoFocus,
+  children,
+}: {
+  pressed: boolean;
+  onClick: () => void;
+  autoFocus?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={pressed}
+      onClick={onClick}
+      data-autofocus={autoFocus ? "" : undefined}
+      className={cn(
+        "relative z-10 h-8 rounded-md text-sm transition-colors",
+        pressed ? "font-semibold text-foreground" : "text-muted-foreground hover:text-foreground",
+      )}
+    >
+      {children}
+    </button>
   );
 }

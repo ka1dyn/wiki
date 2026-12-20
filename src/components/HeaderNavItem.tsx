@@ -12,15 +12,18 @@ export default function HeaderNavItem({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const active = pathname === path;
+
   return (
     <Link
-      className={cn(
-        "cursor-pointer p-1 mx-4 font-semibold text-sm",
-        pathname === path
-          ? "text-foreground font-semibold border-b border-foreground"
-          : "text-muted-foreground font-medium",
-      )}
       href={path}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "px-2.5 py-1.5 rounded-md text-[15px] transition-colors",
+        active
+          ? "text-foreground font-semibold"
+          : "text-muted-foreground hover:text-foreground",
+      )}
     >
       {children}
     </Link>

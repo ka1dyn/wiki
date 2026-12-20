@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@/lib/utils";
 import { useNavTriggerStore } from "@/stores";
 import { useShallow } from "zustand/shallow";
 
@@ -12,11 +13,13 @@ export default function Overlay() {
   );
 
   return (
-    open && (
-      <div
-        className="fixed top-0 left-0 z-50 bg-black/80 2xl:hidden w-screen h-screen"
-        onClick={() => navClose()}
-      ></div>
-    )
+    <div
+      aria-hidden
+      onClick={() => navClose()}
+      className={cn(
+        "fixed inset-0 z-50 bg-black/55 2xl:hidden transition-opacity ease-out",
+        open ? "opacity-100 duration-300" : "pointer-events-none opacity-0 duration-200",
+      )}
+    />
   );
 }
