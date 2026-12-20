@@ -115,11 +115,13 @@ export default async function Page({
     <div className="relative w-full flex flex-col items-center">
       <BreadCrumbUpdater path={path} />
 
-      <div className="absolute h-full top-0 right-30 max-w-[250px] min-[1800px]:max-w-[300px] break-all translate-x-full hidden xl:block">
-        <SideToc tocData={tocData} />
-      </div>
+      <article className="relative w-[calc(100%+1.5rem)] -mx-3 sm:mx-0 sm:w-full max-w-[90ch] text-foreground flex flex-col gap-4 sm:gap-6">
+        {/* 사이드 목차: 본문 카드 오른쪽 바깥에 붙인다 (카드 폭 기준이라 겹치지 않는다).
+            자리가 모자라면 SideToc이 스스로 숨는다. */}
+        <div className="absolute top-0 left-full ml-8 h-full w-40 min-[1360px]:ml-10 min-[1360px]:w-48 2xl:w-56 min-[1800px]:w-64 hidden xl:block">
+          <SideToc tocData={tocData} />
+        </div>
 
-      <article className="w-[calc(100%+1.5rem)] -mx-3 sm:mx-0 sm:w-full max-w-[90ch] text-foreground flex flex-col gap-4 sm:gap-6">
         <header className="w-full flex flex-col px-5 py-7 sm:px-12 sm:py-10 bg-card rounded-[10px] shadow-[var(--paper-shadow)]">
           <PostBreadcrumb folders={folderSegments(path)} isDaily={isDaily} />
           <h1 className="mt-4 text-[30px] sm:text-[38px] font-bold leading-[1.3] tracking-[-0.02em]">
