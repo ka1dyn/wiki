@@ -54,7 +54,10 @@ export default function PageToc({ items }: { items: TocItem[] }) {
           const hidden = clamp && !expanded && idx >= COLLAPSED_ROWS;
 
           return (
-            <li key={`${item.orderTxt}-${idx}`} className="flex gap-2.5 py-1">
+            <li
+              key={`${item.orderTxt}-${idx}`}
+              className={cn("flex gap-2.5 py-1", hidden && "invisible")}
+            >
               {item.depth === 1 ? (
                 <span className="min-w-[18px] text-muted-foreground tabular-nums">{numbers[idx]}</span>
               ) : (

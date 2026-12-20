@@ -128,23 +128,53 @@ export const getHeadingScrollTop = (el: Element): number =>
 
 // 헤딩으로 부드럽게 스크롤한다. 데모 iframe이 로드되며 레이아웃이 밀려 목표가
 // 움직여도(비동기 높이) 안정될 때까지 재조준한다 — 첫 클릭도 정확히 안착.
+// 진행 중인 재조준 세션. 새 목차 클릭이 오면 이전 세션을 끊는다.
+let cancelHeadingScroll: (() => void) | null = null;
+
 export const smoothScrollToHeading = (el: Element): void => {
-  const go = () =>
-    window.scrollTo({ top: getHeadingScrollTop(el), behavior: "smooth" });
+  cancelHeadingScroll?.();
+
+  let target = getHeadingScrollTop(el);
+  const go = () => window.scrollTo({ top: target, behavior: "smooth" });
 
   go(); // 즉시 출발
   if (typeof ResizeObserver === "undefined") return;
 
-  // body 크기가 바뀔 때마다(데모 로드 등) 목표를 다시 잡아 재스크롤.
-  let settle: ReturnType<typeof setTimeout>;
+  // 스크롤 도중 위쪽 이미지·데모가 로드되면 목표가 밀린다.
+  // 목표가 실제로 바뀌었을 때만 다시 조준한다 (매번 재시작하면 스크롤이 끊긴다).
   const ro = new ResizeObserver(() => {
+    const next = getHeadingScrollTop(el);
+    if (Math.abs(next - target) < 2) return;
+    target = next;
     go();
-    clearTimeout(settle);
-    settle = setTimeout(() => ro.disconnect(), 400); // 400ms 무변화 → 안정
   });
+
+  // 스크롤이 멈췄을 때 도착했으면 종료, 아니면 한 번 더 조준
+  const onEnd = () => {
+    target = getHeadingScrollTop(el);
+    if (Math.abs(window.scrollY - target) < 2) stop();
+    else go();
+  };
+
+  const timer = setTimeout(() => stop(), 3000); // 안전장치
+  const stop = () => {
+    ro.disconnect();
+    clearTimeout(timer);
+    window.removeEventListener("scrollend", onEnd);
+    USER_SCROLL_EVENTS.forEach((type) => window.removeEventListener(type, stop));
+    if (cancelHeadingScroll === stop) cancelHeadingScroll = null;
+  };
+  cancelHeadingScroll = stop;
+
   ro.observe(document.body);
-  setTimeout(() => ro.disconnect(), 2000); // 안전장치: 최대 2초
+  window.addEventListener("scrollend", onEnd);
+  // 사용자가 직접 스크롤하기 시작하면(휠·터치·키보드·스크롤바) 즉시 손을 뗀다
+  USER_SCROLL_EVENTS.forEach((type) =>
+    window.addEventListener(type, stop, { passive: true }),
+  );
 };
+
+const USER_SCROLL_EVENTS = ["wheel", "touchstart", "keydown", "mousedown"] as const;
 
 export const textToId = (text: string) => {
   return (
