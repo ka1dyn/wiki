@@ -96,10 +96,10 @@ export default function Page() {
                 추천 글
               </h2>
               <Link
-                href="/blog/published"
+                href={`/blog/published?category=${encodeURIComponent("추천")}`}
                 className="inline-flex items-center gap-1.5 text-sm text-primary-text hover:underline underline-offset-4"
               >
-                글 {sortedSlugs.length}편 모두 보기 <ArrowRight className="size-3.5" aria-hidden />
+                추천 글 {recommendedSlugs.length}편 모두 보기 <ArrowRight className="size-3.5" aria-hidden />
               </Link>
             </div>
             <ul className="grid gap-5 md:grid-cols-2">
