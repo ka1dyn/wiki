@@ -119,14 +119,14 @@ export default function SeriesTabs({ series }: { series: SeriesNav[] }) {
                   tabIndex={i === active ? 0 : -1}
                   onClick={() => setActive(i)}
                   className={cn(
-                    "scroll-mt-28 shrink-0 whitespace-nowrap px-2 sm:px-2.5 pt-1 pb-2.5 font-serif text-base sm:text-lg font-bold transition-colors",
+                    "scroll-mt-28 shrink-0 inline-flex items-center gap-1.5 whitespace-nowrap px-2 sm:px-2.5 pt-1 pb-2.5 font-serif text-base sm:text-lg font-bold transition-colors",
                     i === active
                       ? "text-foreground"
                       : "text-muted-foreground hover:text-foreground",
                   )}
                 >
                   {s.name}
-                  <span className="ml-1.5 font-sans text-[13px] font-normal text-muted-foreground tabular-nums">
+                  <span className="font-sans text-[13px] font-normal leading-none text-muted-foreground tabular-nums">
                     {s.items.length}편
                   </span>
                 </button>
@@ -142,11 +142,11 @@ export default function SeriesTabs({ series }: { series: SeriesNav[] }) {
         ) : (
           <div
             id={seriesAnchor(current.name)}
-            className="scroll-mt-28 mb-3 flex items-baseline justify-between gap-4"
+            className="scroll-mt-28 mb-3 flex items-center justify-between gap-4"
           >
-            <h2 className="text-lg font-bold">
+            <h2 className="inline-flex items-center gap-1.5 text-lg font-bold">
               {current.name} 시리즈
-              <span className="ml-1.5 font-sans text-[13px] font-normal text-muted-foreground tabular-nums">
+              <span className="font-sans text-[13px] font-normal leading-none text-muted-foreground tabular-nums">
                 {current.items.length}편
               </span>
             </h2>
