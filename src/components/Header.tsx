@@ -82,7 +82,7 @@ export default function Header({ noteCount }: { noteCount: number }) {
         ref={navRef}
         aria-label="주요 메뉴"
         style={{ marginLeft: MIN_GAP }}
-        className="hidden sm:flex items-center gap-1"
+        className="hidden sm:flex items-center gap-3"
       >
         <HeaderNavItem path="/">홈</HeaderNavItem>
         <HeaderNavItem path="/blog/published">글</HeaderNavItem>

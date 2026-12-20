@@ -36,10 +36,15 @@ export default async function Page({
 
   const inCategory = sortedSlugs.filter((slug) => {
     const { category: c, recommended } = published[slug].front;
-    return category === "전체" || (category === "추천" && recommended) || category === c;
+    return (
+      category === "전체" ||
+      (category === "추천" && recommended) ||
+      category === c
+    );
   });
   const slugs = inCategory.filter(
-    (slug) => series === "전체" || published[slug].front.series.includes(series),
+    (slug) =>
+      series === "전체" || published[slug].front.series.includes(series),
   );
 
   // 시리즈 칩의 숫자는 현재 카테고리 기준으로 센다 (전체 = 카테고리에 맞는 글 수)
@@ -48,7 +53,9 @@ export default async function Page({
       acc[name] =
         name === "전체"
           ? inCategory.length
-          : inCategory.filter((slug) => published[slug].front.series.includes(name)).length;
+          : inCategory.filter((slug) =>
+              published[slug].front.series.includes(name),
+            ).length;
       return acc;
     },
     {},
@@ -70,15 +77,20 @@ export default async function Page({
           {slugs.length}편
         </span>
       </h1>
-      <p className="mt-1.5 text-muted-foreground">
+      <p className="mt-2.5 text-muted-foreground">
         {series !== "전체"
           ? `${series} 시리즈의 글입니다.`
           : "메모 중에서 다듬어 공개한 글입니다."}
       </p>
 
       <div className="mt-7 flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-3 border-y border-border">
-        <nav aria-label="시리즈" className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1.5 text-[13px] text-muted-foreground">시리즈</span>
+        <nav
+          aria-label="시리즈"
+          className="flex flex-wrap items-center gap-1.5"
+        >
+          <span className="mr-1.5 text-[13px] text-muted-foreground">
+            시리즈
+          </span>
           {Object.keys(seriesInfo).map((name) => {
             const count = seriesCounts[name];
             const active = series === name;
@@ -99,7 +111,9 @@ export default async function Page({
                 )}
               >
                 {name}
-                <span className="ml-1.5 text-xs opacity-75 tabular-nums">{count}편</span>
+                <span className="ml-1.5 text-xs opacity-75 tabular-nums">
+                  {count}편
+                </span>
               </Link>
             );
           })}

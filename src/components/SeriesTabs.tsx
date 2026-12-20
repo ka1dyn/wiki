@@ -159,11 +159,6 @@ export default function SeriesTabs({ series }: { series: SeriesNav[] }) {
                       {item.title}
                     </Link>
                   )}
-                  {isCurrent && (
-                    <span className="text-[12.5px] text-primary-text whitespace-nowrap">
-                      지금 읽는 글
-                    </span>
-                  )}
                 </li>
               );
             })}
