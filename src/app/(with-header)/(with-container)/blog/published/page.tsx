@@ -99,7 +99,7 @@ export default async function Page({
                 )}
               >
                 {name}
-                <span className="ml-1.5 text-xs opacity-75 tabular-nums">{count}</span>
+                <span className="ml-1.5 text-xs opacity-75 tabular-nums">{count}편</span>
               </Link>
             );
           })}
